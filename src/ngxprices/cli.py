@@ -169,7 +169,9 @@ def _portfolio(a, f) -> int:
     print("Watchlist:", "; ".join(f"{w['ticker']} {w.get('status', '')} {w['close']} vs {w['trigger']}" for w in br)
           if br else "all within their triggers")
     if s["volume"]:
-        print("Heavy volume:", ", ".join(f"{v['ticker']} {v['ratio']}x" for v in s["volume"]))
+        print("Heavy volume:")
+        for v in s["volume"]:
+            print("  " + P.volume_line(v))
     return 0
 
 

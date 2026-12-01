@@ -139,5 +139,6 @@ Cash ₦200K: keep, or buy Wema above ₦32 or NGX Group. Aradel is NOT held in 
   fresh cloud session (official closes and volumes, dashboard, commit, push notification).
 - Price sources used so far: NGX official files (ngxprices), GTI Research price lists, APT Securities,
   Century Securities, Kobo Terminal. Cross-check two sources when not official.
+- Heavy volume (1 Dec 2026, owner): always report direction and price impact (`volume_line` in `portfolio.py`: move, avg traded price, label, ₦ on his holding, 5-day follow-through; holdings + plan stocks).
 - Keep answers short; he reads on a phone. Give information, not financial advice; the decision is his.
 - Commit data changes with a clear message (e.g. "Add 16 Nov closes").
