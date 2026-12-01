@@ -113,7 +113,7 @@ footer{color:var(--muted);font-size:.75rem;margin-top:18px}
 <section id="daily">
   <div class="tiles" id="day-tiles"></div>
   <div class="card"><h2>What moved</h2><div class="tbl"><table id="movers"></table></div></div>
-  <div class="card"><h2>Heavy volume (2× the 20-day average or more)</h2><div class="tbl"><table id="volume"></table></div></div>
+  <div class="card"><h2>Heavy volume (2× the 20-day average or more)</h2><div class="tbl"><table id="volume"></table></div><div class="note" id="volume-follow"></div><div class="note">Move = close vs previous close. Avg traded = value ÷ volume, shown when 3%+ away from the close. Heavy buying/selling = ±1% or more; absorbed = less than 1%; late fade/lift = traded mostly one way, closed the other.</div></div>
   <div class="card"><h2>Daily log</h2><div class="chart" id="pl-chart"></div><div class="tbl"><table id="log"></table></div></div>
   <div class="card"><h2>Transactions</h2><div class="tbl"><table id="tx"></table></div></div>
 </section>
@@ -431,16 +431,23 @@ function dailyTab() {
     { h: "Volume", v: (p) => p.px.volume, f: (p) => p.px.volume == null ? "—" : nf0.format(p.px.volume) },
     { h: "Trades", v: (p) => p.px.trades, f: (p) => p.px.trades == null ? "—" : nf0.format(p.px.trades) },
   ], mv, { sort: 4, dir: 1, click: (p) => openStock(p.ticker) });
-  const vrows = DATA.volume || [];
+  const vrows = (DATA.volume || []).filter((v) => !v.followup_only);
+  const frows = (DATA.volume || []).filter((v) => v.recent && v.recent.length);
+  const since = (r) => `${r.label || "heavy volume"} ${sdate(r.date)} (${r.ratio}×, ${pct(r.chg_pct, 1)}): ${pct(r.since_pct, 1)} since`;
   if (!vrows.length) $("#volume").replaceChildren(el("tbody", {}, el("tr", {}, el("td", { class: "l", text: "None today." }))));
   else table($("#volume"), [
-    { h: "Stock", l: 1, v: (v) => v.ticker, f: (v) => v.ticker },
-    { h: "Volume", v: (v) => v.volume, f: (v) => nf0.format(v.volume) },
-    { h: "20-day avg", v: (v) => v.avg, f: (v) => nf0.format(v.avg) },
+    { h: "Stock", l: 1, v: (v) => v.ticker, f: (v) => v.ticker + (v.held ? "" : " (not held)") },
     { h: "× avg", v: (v) => v.ratio, f: (v) => v.ratio + "×" },
+    { h: "Move", v: (v) => v.chg_pct, f: (v) => v.chg_pct == null ? "—" : ({ up: "▲ ", down: "▼ " }[v.direction] || "▬ ") + pct(v.chg_pct, 2), c: (v) => cls(v.chg_pct) },
+    { h: "Close", v: (v) => v.close, f: (v) => v.close == null ? "—" : `${nf2.format(v.prev_close)} → ${nf2.format(v.close)}` },
+    { h: "Avg traded", v: (v) => v.avg_price, f: (v) => v.avg_vs_close_pct == null ? "—" : `${nf2.format(v.avg_price)} (${pct(v.avg_vs_close_pct, 1)})` },
+    { h: "Read", l: 1, v: (v) => v.label, f: (v) => v.label || "—" },
+    { h: "Your ₦", v: (v) => v.impact_ngn, f: (v) => v.impact_ngn == null ? "—" : Ns(v.impact_ngn), c: (v) => cls(v.impact_ngn) },
+    { h: "Volume", v: (v) => v.volume, f: (v) => nf0.format(v.volume) },
     { h: "Value", v: (v) => v.value_ngn, f: (v) => v.value_ngn == null ? "—" : "₦" + K(v.value_ngn) },
-    { h: "1 day", v: (v) => price[v.ticker] && price[v.ticker].chg_1d_pct, f: (v) => price[v.ticker] ? pct(price[v.ticker].chg_1d_pct, 2) : "—", c: (v) => price[v.ticker] ? cls(price[v.ticker].chg_1d_pct) : "" },
-  ], vrows, { sort: 3, click: (v) => openStock(v.ticker) });
+  ], vrows, { sort: 1, click: (v) => openStock(v.ticker) });
+  const vnote = $("#volume-follow");
+  if (vnote) vnote.textContent = frows.length ? "Earlier heavy days (last 5 sessions), move since: " + frows.map((v) => `${v.ticker} ${since(v.recent[v.recent.length - 1])}`).join(" · ") : "";
   barChart($("#pl-chart"), daily.filter((r) => r.day_pl != null).map((r) => ({ d: r.date, y: r.day_pl, r })), { label: "Day profit or loss", tip: (p) => `${sdate(p.d)}: ${Ns(p.y)} (${pct((p.r.day_pl_pct || 0) * 100, 2)})` });
   table($("#log"), [
     { h: "Date", l: 1, v: (r) => r.date, f: (r) => fdate(r.date) },
