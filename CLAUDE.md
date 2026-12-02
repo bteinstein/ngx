@@ -104,6 +104,11 @@ Value ₦10,159,793 · cost ₦8,023,767 · gain ₦2,136,026 · day +₦67,569 
   received); review at 6 months; dividend notice 45 days before the expected ex-date (Zenith ~27 Apr, GTCO ~14 Apr).
   Buy limit ≤1% above the planned price; wait if 5%+ above. Every refresh reports trade alerts FIRST. Trade lots are
   separate from the older lots (their own rules); record buys/sells in both `trades.json` and `transactions.json`.
+- **Buy and sell ideas (2 Dec; `data/buy_list.json`, code `ideas.py`, `ngxprices portfolio ideas`, dashboard Ideas tab):**
+  the open buy list (extra ₦500K items, GTCO trade budget left, Aradel) marked Buy/Near/Wait; sell ideas from the rules
+  and trades. When something on the list is bought, set its item `status` to `done`. The ₦2.2M plan is a sub-page of
+  Ideas; each plan line counts only the transaction ids in its `buys`. Trade lots (`trade` in holdings) are kept out of
+  the sell rules' average cost (they have their own rules).
 - Every refresh checks all holdings and regenerates `data/watchlist.json` (the dashboard's list).
   The old 2-week-low triggers (to 17 Nov) were replaced the same day; the six old losers are included.
 - Goal: serious capital appreciation; loss tolerance 20%. Check volume, dividend dates and live vs

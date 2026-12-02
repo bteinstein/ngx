@@ -364,12 +364,22 @@ def rules_status(data_dir, date: str | None = None, prices: dict | None = None, 
     for t in _load(data_dir, "transactions.json"):
         if t["date"] > date:
             cost[t["ticker"]] -= (1 if str(t["side"]).lower() == "buy" else -1) * t["total"]
+    # Short-term trade lots (``trade`` in holdings.json) have their own rules (trades.py): keep them out of
+    # these rules so they don't move the older lots' average cost. Their value still counts in the total.
+    trade_units = collections.Counter()
+    for h in _load(data_dir, "holdings.json"):
+        if h.get("trade") and (h.get("bought_from") or "") <= date:
+            units[h["ticker"]] -= h["units"]
+            cost[h["ticker"]] -= h["units"] * h["unit_cost"]
+            trade_units[h["ticker"]] += h["units"]
     lots, short = collections.defaultdict(list), {}
     if _p(data_dir, "accounts.json").exists():
         short = {a["account"]: a.get("short") or a["account"] for a in _load(data_dir, "accounts.json")}
     default_from = rules.get("peak_from_default", "0000-00-00")
     peak_from = {}
     for h in _load(data_dir, "holdings.json"):
+        if h.get("trade"):
+            continue
         lots[h["ticker"]].append(h)
         f = h.get("bought_from") or default_from
         peak_from[h["ticker"]] = min(peak_from.get(h["ticker"], f), f)
@@ -435,6 +445,10 @@ def rules_status(data_dir, date: str | None = None, prices: dict | None = None, 
                                        gain_pct=round((close / h["unit_cost"] - 1) * 100, 2) if close is not None else None)
                                   for h in lots[t]] if len(lots[t]) > 1 else []))
     total = sum(units[r["ticker"]] * r["real_price"] for r in out if r["real_price"] is not None)
+    for t, n in trade_units.items():
+        p = prices.get(t)
+        if p and p.get("price") is not None:
+            total += n * p["price"]
     since = rules.get("set", "0000-00-00")
     sells = collections.defaultdict(list)
     for t in _load(data_dir, "transactions.json"):

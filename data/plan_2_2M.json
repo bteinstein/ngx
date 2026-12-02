@@ -6,7 +6,12 @@
   "action": "Buy now",
   "amount": 500000,
   "trigger": null,
-  "since": "2026-10-12"
+  "since": "2026-10-12",
+  "buys": [
+   "0008187443"
+  ],
+  "update": "Bought 12 Oct: 32 @ ₦14,576 (Meristem). Went ex-dividend 13 Nov (₦258.10). Webinar target ₦20,000.",
+  "updated": "2026-12-02"
  },
  {
   "ticker": "DANGCEM",
@@ -15,7 +20,10 @@
   "action": "Buy now",
   "amount": 400000,
   "trigger": null,
-  "since": "2026-10-12"
+  "since": "2026-10-12",
+  "buys": [],
+  "update": "Not bought. You already hold 200 (Feb 2025). Webinar says buy below ₦1,136.78 (fair value ₦1,624); P/E about 16.",
+  "updated": "2026-12-02"
  },
  {
   "ticker": "ZENITHBANK",
@@ -24,7 +32,12 @@
   "action": "Buy now",
   "amount": 200000,
   "trigger": null,
-  "since": "2026-10-12"
+  "since": "2026-10-12",
+  "buys": [
+   "0008187484"
+  ],
+  "update": "Bought 12 Oct: 1,500 @ ₦129.00 (Meristem). The 2,850 bought 2 Dec are a separate short-term trade (T1), not this line.",
+  "updated": "2026-12-02"
  },
  {
   "ticker": "MTNN",
@@ -33,7 +46,13 @@
   "action": "Buy now",
   "amount": 200000,
   "trigger": null,
-  "since": "2026-10-12"
+  "since": "2026-10-12",
+  "buys": [
+   "0008187517",
+   "0008187525"
+  ],
+  "update": "Bought 12 Oct: 240 @ ₦840.90 (Meristem). The 100 bought 2 Dec belong to the extra ₦500K plan.",
+  "updated": "2026-12-02"
  },
  {
   "ticker": "ARADEL",
@@ -42,7 +61,10 @@
   "action": "Buy if the closing price is above the trigger",
   "amount": 400000,
   "trigger": 1740,
-  "since": "2026-10-12"
+  "since": "2026-10-12",
+  "buys": [],
+  "update": "Not held. Waiting for a close above ₦1,740 (webinar buy-stop ₦1,700–₦1,740, fair value ₦3,307). Also on the buy list.",
+  "updated": "2026-12-02"
  },
  {
   "ticker": "GTCO",
@@ -51,7 +73,10 @@
   "action": "Buy if the closing price is above the trigger",
   "amount": 300000,
   "trigger": 140,
-  "since": "2026-10-12"
+  "since": "2026-10-12",
+  "buys": [],
+  "update": "Waiting for a close above ₦140. The 1,000 bought 2 Dec @ ₦112.50 are a separate short-term trade (T2), not this line. 9M 2026 EPS fell 20%.",
+  "updated": "2026-12-02"
  },
  {
   "ticker": "CASH",
@@ -60,6 +85,9 @@
   "action": "Keep as cash, or buy Wema above ₦32 or NGX Group",
   "amount": 200000,
   "trigger": null,
-  "since": "2026-10-12"
+  "since": "2026-10-12",
+  "buys": [],
+  "update": "Kept as cash, or Wema above ₦32 or NGX Group. You already hold Wema (10,000) and NGX Group (1,400).",
+  "updated": "2026-12-02"
  }
 ]
