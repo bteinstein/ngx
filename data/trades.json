@@ -26,11 +26,19 @@
    "id": "T1-ZENITHBANK",
    "ticker": "ZENITHBANK",
    "name": "Zenith Bank",
-   "status": "planned",
+   "status": "open",
    "budget": 300000,
    "planned_price": 109.0,
-   "account": null,
-   "buys": [],
+   "account": "Account 1",
+   "buys": [
+    {
+     "date": "2026-12-02",
+     "units": 2850,
+     "price": 103.8,
+     "total": 301254.14,
+     "account": "Account 1"
+    }
+   ],
    "sells": [],
    "dividends_expected": [
     {
@@ -44,11 +52,19 @@
    "id": "T2-GTCO",
    "ticker": "GTCO",
    "name": "Guaranty Trust Holding",
-   "status": "planned",
+   "status": "open",
    "budget": 200000,
    "planned_price": 115.0,
-   "account": null,
-   "buys": [],
+   "account": "Account 1",
+   "buys": [
+    {
+     "date": "2026-12-02",
+     "units": 1000,
+     "price": 112.5,
+     "total": 114566.91,
+     "account": "Account 1"
+    }
+   ],
    "sells": [],
    "dividends_expected": [
     {
