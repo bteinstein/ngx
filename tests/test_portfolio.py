@@ -257,3 +257,13 @@ def test_trade_levels_and_alerts():
     assert s["dividend_cash"] == 7875.0 and s["levels"]["stop"] == 92.0 and "stop" not in [a["kind"] for a in s["alerts"]]
     # reserve: a 5% dip below the entry
     assert "add" in [a["kind"] for a in T.check_trade(tr, 103.0, "2026-12-10", [], {}, None, 100000)["alerts"]]
+
+
+def test_volume_labels():
+    from ngxprices.portfolio import _vol_label
+    assert _vol_label(2.0, None, 1) == "heavy buying"
+    assert _vol_label(-2.0, None, 1) == "heavy selling"
+    assert _vol_label(0.5, None, 1) == "absorbed"
+    assert _vol_label(-4.2, 1.6, 1) == "late fade"
+    assert _vol_label(3.0, -2.0, 1) == "late lift"
+    assert _vol_label(0.0, -9.9, 1, -9.9) == "traded below the close"

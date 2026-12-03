@@ -763,26 +763,125 @@ def watchlist_status(data_dir, date: str | None = None, prices: dict | None = No
     return out
 
 
-def volume_highlights(data_dir, date: str, days: int = 20, ratio: float = 2.0) -> list[dict]:
-    """Held stocks whose volume on ``date`` is at least ``ratio`` x their average over ``days`` earlier days."""
+VOL_DEFAULTS = dict(days=20, ratio=2.0, move_pct=1.0, avg_gap_pct=3.0, follow_days=5)
+
+
+def _plan_tickers(data_dir) -> set[str]:
+    """Tickers in the owner's plans (₦2.2M plan, short-term trades), held or not."""
+    out = set()
+    try:
+        out |= {x["ticker"] for x in _load(data_dir, "plan_2_2M.json")}
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    try:
+        out |= {x["ticker"] for x in _load(data_dir, "trades.json").get("plans", [])}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return out
+
+
+def _vol_label(chg, avg_vs_prev, move, avg_vs_close=None):
+    """Plain-English read of a heavy-volume day (owner's spec, 1 Dec 2026)."""
+    if avg_vs_close is not None and chg is not None and abs(chg) < move:
+        return "traded below the close" if avg_vs_close < 0 else "traded above the close"
+    if avg_vs_prev is not None and chg is not None:
+        if chg <= -move and avg_vs_prev > 0:
+            return "late fade"
+        if chg >= move and avg_vs_prev < 0:
+            return "late lift"
+    if chg is None:
+        return ""
+    if chg >= move:
+        return "heavy buying"
+    if chg <= -move:
+        return "heavy selling"
+    return "absorbed"
+
+
+def volume_highlights(data_dir, date: str, days: int = 20, ratio: float = 2.0, follow_days: int = 5) -> list[dict]:
+    """Stocks (held, or in a plan) whose volume on ``date`` is at least ``ratio`` x their average over
+    ``days`` earlier days. Each row gives the direction (close vs previous close), the day's average
+    traded price (value / volume) and its gap to the close when 3%+, a label, the ₦ effect on the
+    holding, and ``recent``: heavy days in the previous ``follow_days`` trading days with the move since."""
+    cfg = dict(VOL_DEFAULTS, days=days, ratio=ratio, follow_days=follow_days)
     held, _ = units_and_cost(data_dir, date)
     by = collections.defaultdict(list)
     for r in _load(data_dir, "price_history.json"):
         by[r["ticker"]].append(r)
+    for t in by:
+        by[t].sort(key=lambda r: r["date"])
+    tickers = {t for t, n in held.items() if n} | (_plan_tickers(data_dir) & set(by))
+
+    def day_row(t, i):
+        rows = by[t]
+        r = rows[i]
+        prev = [x for x in rows[:i] if x.get("volume") not in (None, "")][-cfg["days"]:]
+        if r.get("volume") in (None, "") or not prev:
+            return None
+        avg = sum(float(x["volume"]) for x in prev) / len(prev)
+        if not avg or float(r["volume"]) / avg < cfg["ratio"]:
+            return None
+        pc = float(rows[i - 1]["close"]) if i > 0 and rows[i - 1].get("close") else None
+        c = float(r["close"]) if r.get("close") is not None else None
+        chg = round((c / pc - 1) * 100, 2) if c and pc else None
+        vwap = float(r["value_ngn"]) / float(r["volume"]) if r.get("value_ngn") and float(r["volume"]) else None
+        avg_vs_close = round((vwap / c - 1) * 100, 2) if vwap and c else None
+        avg_vs_prev = round((vwap / pc - 1) * 100, 2) if vwap and pc else None
+        show_avg = avg_vs_close is not None and abs(avg_vs_close) >= cfg["avg_gap_pct"]
+        units = held.get(t) or 0
+        return dict(ticker=t, date=r["date"], volume=r["volume"], avg=round(avg), ratio=round(float(r["volume"]) / avg, 1),
+                    value_ngn=r.get("value_ngn"), close=c, prev_close=pc, chg_pct=chg,
+                    direction="up" if chg and chg > 0 else "down" if chg and chg < 0 else "flat",
+                    avg_price=round(vwap, 2) if vwap else None, avg_vs_close_pct=avg_vs_close if show_avg else None,
+                    label=_vol_label(chg, avg_vs_prev if show_avg else None, cfg["move_pct"],
+                                     avg_vs_close if show_avg else None),
+                    held=bool(units), units=units, impact_ngn=round(units * (c - pc), 2) if units and c and pc else None)
+
     out = []
-    for t, n in held.items():
-        if not n:
+    for t in sorted(tickers):
+        rows = by[t]
+        idx = next((i for i, r in enumerate(rows) if r["date"] == date), None)
+        if idx is None:
             continue
-        today = next((r for r in by[t] if r["date"] == date), None)
-        prev = sorted((r for r in by[t] if r["date"] < date and r.get("volume") not in (None, "")),
-                      key=lambda r: r["date"], reverse=True)[:days]
-        if not today or today.get("volume") in (None, "") or not prev:
-            continue
-        avg = sum(r["volume"] for r in prev) / len(prev)
-        if avg and today["volume"] / avg >= ratio:
-            out.append(dict(ticker=t, volume=today["volume"], avg=round(avg), ratio=round(today["volume"] / avg, 1),
-                            value_ngn=today.get("value_ngn")))
-    return sorted(out, key=lambda x: -x["ratio"])
+        today = day_row(t, idx)
+        recent = []
+        for j in range(max(0, idx - cfg["follow_days"]), idx):
+            d = day_row(t, j)
+            if d and d["close"] and rows[idx].get("close"):
+                d["since_pct"] = round((float(rows[idx]["close"]) / d["close"] - 1) * 100, 2)
+                recent.append({k: d[k] for k in ("date", "ratio", "chg_pct", "label", "close", "since_pct")})
+        if today:
+            today["recent"] = recent
+            out.append(today)
+        elif recent:
+            out.append(dict(ticker=t, date=date, followup_only=True, held=bool(held.get(t)), recent=recent,
+                            ratio=max(x["ratio"] for x in recent)))
+    return sorted(out, key=lambda x: (bool(x.get("followup_only")), -x["ratio"]))
+
+
+def volume_line(v: dict) -> str:
+    """One report line (follow-ups show the latest earlier heavy day only), e.g. 'OANDO 6.0x ▼ -4.2% ₦43.85→₦42.00 (avg traded ₦44.56): late fade · -₦3,049 on your 1,648'."""
+    def since(r):
+        return (f"{r['label'] or 'heavy volume'} on {r['date'][8:]}/{r['date'][5:7]} ({r['ratio']}x, "
+                f"{r['chg_pct']:+.1f}% that day), {r['since_pct']:+.1f}% since")
+    if v.get("followup_only"):
+        return f"{v['ticker']}: " + since(v["recent"][-1])
+    arrow = {"up": "▲", "down": "▼"}.get(v["direction"], "▬")
+    s = f"{v['ticker']} {v['ratio']}x {arrow} {v['chg_pct']:+.1f}%" if v["chg_pct"] is not None else f"{v['ticker']} {v['ratio']}x"
+    if v.get("prev_close") and v.get("close"):
+        s += f" ₦{v['prev_close']:,.2f}→₦{v['close']:,.2f}"
+    if v.get("avg_vs_close_pct") is not None:
+        s += f" (avg traded ₦{v['avg_price']:,.2f})"
+    if v.get("label"):
+        s += f": {v['label']}"
+    if v.get("held") and v.get("impact_ngn") is not None:
+        sign = "+" if v["impact_ngn"] >= 0 else "-"
+        s += f" · {sign}₦{abs(v['impact_ngn']):,.0f} on your {v['units']:,}"
+    elif not v.get("held"):
+        s += " · not held"
+    if v.get("recent"):
+        s += " · earlier: " + since(v["recent"][-1])
+    return s
 
 
 # ---------------------------------------------------------------- refresh
