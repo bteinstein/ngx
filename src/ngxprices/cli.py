@@ -36,6 +36,9 @@ def main(argv=None) -> int:
     q = psub.add_parser("losers", help="watchlist stocks against their triggers (latest prices file)")
     q.add_argument("--data-dir", default="data")
     q.add_argument("--json", action="store_true")
+    q = psub.add_parser("decisions", help="every holding grouped into the owner's decisions (from the sell rules)")
+    q.add_argument("--data-dir", default="data")
+    q.add_argument("--json", action="store_true")
     q = psub.add_parser("trades", help="short-term trade plans (data/trades.json): buy/sell alerts at the latest prices")
     q.add_argument("--json", action="store_true")
     q.add_argument("--data-dir", default="data")
@@ -117,6 +120,35 @@ def _portfolio(a, f) -> int:
     if a.pcmd == "stage":
         print(json.dumps(P.stage_dashboard_files(a.data_dir, a.out), indent=1))
         return 0
+    if a.pcmd == "decisions":
+        groups = P.decision_groups(P.rules_status(a.data_dir), a.data_dir)
+        if a.json:
+            print(json.dumps(groups, indent=1, ensure_ascii=False))
+            return 0
+        for n, g in enumerate(groups, 1):
+            if not g["items"]:
+                continue
+            w = sum(x["weight_pct"] or 0 for x in g["items"])
+            print(f"\n{n}. {g['title']} ({len(g['items'])} holdings, {w:.1f}% of the portfolio)\n   {g['why']}")
+            for x in g["items"]:
+                be = f", needs +{x['breakeven_gain_pct']:.0f}% to break even" if (x["breakeven_gain_pct"] or 0) >= 0.5 else ""
+                print(f"   {x['ticker']:<11} {x['gain_pct']:+.0f}%{be}; {x['weight_pct']}% of portfolio; in {' / '.join(x['held_in'])}")
+                if g["key"] == "hold":
+                    for t in x["take_profit"]:
+                        print("      note: " + t)
+                    continue
+                if x["trail"]:
+                    print("      " + x["trail"])
+                for t in x["exit_signals"]:
+                    print("      exit: " + t)
+                for t in x["take_profit"]:
+                    print("      take profit: " + t)
+                if x["signals"] and g["key"] == "long_in_loss":
+                    print("      signs: " + "; ".join(x["signals"]))
+        ba = [b for b in P.buy_alerts(a.data_dir) if b["status"] != "waiting"]
+        if ba:
+            print("\nBuy levels (closes): " + "; ".join(b["text"] for b in ba))
+        return 0
     if a.pcmd == "ideas":
         from . import ideas as I
         st = P.rules_status(a.data_dir)
@@ -154,6 +186,10 @@ def _portfolio(a, f) -> int:
         for w in rows:
             if "status" in w:
                 extra = f"  {w['off_peak_pct']:+.1f}% from peak" if w["trail_level"] else ""
+                if w.get("breakeven_gain_pct"):
+                    extra += f"  needs +{w['breakeven_gain_pct']:.1f}% to break even"
+                if w.get("loss_limit_note"):
+                    extra += f"\n            LOSS LIMIT {w['loss_limit_pct']}%: {w['loss_limit_note']}"
                 if w.get("price_note"):
                     extra += f"\n            REAL PRICE {w['real_price']:,.2f}: {w['price_note']}"
                 for x in w.get("exit_signals", []):
@@ -170,6 +206,9 @@ def _portfolio(a, f) -> int:
                 continue
             flag = "BELOW TRIGGER" if w["breach"] else "above"
             print(f"{w['ticker']:<11} close {w['close']:>10,.2f}  trigger {w['trigger'] or 0:>10,.2f}  {flag} ({w['gap_pct']:+.1f}%)")
+        ba = [b for b in P.buy_alerts(a.data_dir) if b["status"] != "waiting"]
+        if ba:
+            print("Buy levels:", "; ".join(b["text"] for b in ba))
         return 0
     s = P.refresh(a.date, a.data_dir, f)
     if a.json:
@@ -189,6 +228,9 @@ def _portfolio(a, f) -> int:
         print("Heavy volume:")
         for v in s["volume"]:
             print("  " + P.volume_line(v))
+    ba = [b for b in s.get("buy_alerts", []) if b["status"] != "waiting"]
+    if ba:
+        print("Buy levels:", "; ".join(b["text"] for b in ba))
     return 0
 
 
