@@ -39,6 +39,12 @@ def main(argv=None) -> int:
     q = psub.add_parser("decisions", help="every holding grouped into the owner's decisions (from the sell rules)")
     q.add_argument("--data-dir", default="data")
     q.add_argument("--json", action="store_true")
+    q = psub.add_parser("trades", help="short-term trade plans (data/trades.json): buy/sell alerts at the latest prices")
+    q.add_argument("--json", action="store_true")
+    q.add_argument("--data-dir", default="data")
+    q = psub.add_parser("ideas", help="buy ideas (data/buy_list.json) and sell ideas (sell rules + trades) at the latest prices")
+    q.add_argument("--json", action="store_true")
+    q.add_argument("--data-dir", default="data")
     q = psub.add_parser("stage", help="copy the dashboard's three data files into a folder, with dated names")
     q.add_argument("--data-dir", default="data")
     q.add_argument("--out", required=True)
@@ -143,6 +149,35 @@ def _portfolio(a, f) -> int:
         if ba:
             print("\nBuy levels (closes): " + "; ".join(b["text"] for b in ba))
         return 0
+    if a.pcmd == "ideas":
+        from . import ideas as I
+        st = P.rules_status(a.data_dir)
+        b, sl = I.buy_ideas(a.data_dir, st), I.sell_ideas(a.data_dir, st)
+        if a.json:
+            print(json.dumps({"buy": b, "sell": sl}, indent=1, ensure_ascii=False, default=str))
+            return 0
+        print("BUY IDEAS")
+        for r in b:
+            print(f"  {r['ticker']:<11} {r['state'].upper():<5} \u20a6{r['amount']:,.0f}  {r['text']}" + "".join("\n              CAUTION: " + c for c in r["cautions"]))
+        print("SELL IDEAS")
+        for r in sl:
+            print(f"  {r['ticker']:<11} {r['action']:<12} \u20a6{r['value']:,.0f}  held in {r['where']}" + "".join("\n              " + x for x in r["reasons"]))
+        return 0
+    if a.pcmd == "trades":
+        from .trades import trade_status
+        rows = trade_status(a.data_dir)
+        if a.json:
+            print(json.dumps(rows, indent=1, ensure_ascii=False))
+            return 0
+        if not rows:
+            print("No trade plans (data/trades.json).")
+        for r in rows:
+            lv = r["levels"]
+            print(f"{r['ticker']:<11} {r['status'].upper():<8} price {r['price']:>9,.2f}  units {r['units']:>6,}  unit cost {r['unit_cost']:>9,.2f}"
+                  f"  stop {lv['stop']:,.2f}  +{10}% {lv['target1']:,.2f}  +{20}% {lv['target2']:,.2f}")
+            for x in r["alerts"]:
+                print("            " + x["text"])
+        return 0
     if a.pcmd == "losers":
         rows = P.watchlist_status(a.data_dir)
         if a.json:
@@ -190,8 +225,9 @@ def _portfolio(a, f) -> int:
     print("Watchlist:", "; ".join(f"{w['ticker']} {w.get('status', '')} {w['close']} vs {w['trigger']}" for w in br)
           if br else "all within their triggers")
     if s["volume"]:
-        print("Unusual volume:", ", ".join(f"{v['ticker']} {v['ratio']}x ({v['side']}{'' if v['held'] else ', not held'})"
-                                           for v in s["volume"]))
+        print("Heavy volume:")
+        for v in s["volume"]:
+            print("  " + P.volume_line(v))
     ba = [b for b in s.get("buy_alerts", []) if b["status"] != "waiting"]
     if ba:
         print("Buy levels:", "; ".join(b["text"] for b in ba))

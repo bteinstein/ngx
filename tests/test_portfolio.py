@@ -53,8 +53,10 @@ def test_live_day_then_official_upgrade(data):
     assert wl["AAA"]["breach"] and not wl["BBB"]["breach"]
     assert wl["BBB"]["trigger"] == 100.0  # average cost
     assert s["volume"][0]["ticker"] == "AAA" and s["volume"][0]["ratio"] == 5.0
-    assert s["volume"][0]["side"] == "sellers" and s["volume"][0]["held"]
-    assert P.volume_highlights(data, "2026-11-16", min_value=1e8) == []  # under the value floor
+    assert s["volume"][0]["direction"] == "down" and s["volume"][0]["held"]
+    (data / "rules.json").write_text(json.dumps({"unusual_volume": {"min_value_ngn": 1e8}}))
+    assert P.volume_highlights(data, "2026-11-16") == []  # under the value floor
+    (data / "rules.json").unlink()
     log = json.loads((data / "daily_log.json").read_text())
     assert log[0]["note"] == "hand-written" and log[1]["auto_note"] and "AAA 10.00 below 11.00" in log[1]["note"]
     # official figures replace the live rows, no duplicates, auto note regenerated
@@ -305,3 +307,46 @@ def test_decision_groups():
     g = {x["key"]: [i["ticker"] for i in x["items"]] for x in P.decision_groups(rows)}
     assert g == {"failed_trades": ["A"], "winners_earnings_fell": ["B"], "off_peak": ["C"], "long_in_loss": ["D"],
                  "long_recover_cost": ["E"], "hold": ["F"]}
+
+
+def test_block_at_its_own_close_is_not_a_block():
+    hist = [{"date": f"2026-11-{d:02d}", "close": 100.0 + d * 0.5, "volume": 1000, "value_ngn": 1000 * (100.0 + d * 0.5)}
+            for d in range(1, 21)]
+    hist[-2] = dict(hist[-2], close=100.0, volume=50000, value_ngn=50000 * 100.0)  # heavy day at its close
+    assert P.realistic_price(110.0, hist, {})["real_price"] == 110.0
+
+
+def test_trade_levels_and_alerts():
+    from ngxprices import trades as T
+    r = dict(T.TRADE_DEFAULTS)
+    lv = T.levels(110.976, 0.0, r)
+    assert lv["target1"] == 124.56 and lv["target2"] == 135.89 and lv["stop"] == 99.88
+    assert T.levels(110.976, 7.875, r)["target1"] == round((110.976 * 1.1 - 7.875) / 0.98, 2)
+    plan = {"id": "X", "ticker": "Z", "status": "planned", "budget": 200000, "planned_price": 108.8,
+            "dividends_expected": [{"ex_date_est": "2027-04-27", "gross_est": 8.75}]}
+    p = T.check_trade(plan, 108.8, "2026-11-27", [], {}, {"units": 3075, "cost": 3075 * 88.26})
+    assert p["units"] == 1802 and p["alerts"][0]["kind"] == "buy" and p["combined"]["units_after"] == 4877
+    assert T.check_trade(plan, 115.0, "2026-11-27", [], {})["alerts"][0]["kind"] == "wait"
+    tr = dict(plan, status="open", buys=[{"date": "2026-12-01", "units": 1000, "price": 108.8, "total": 110976.0}], sells=[])
+    k = lambda price, date="2026-12-10", **kw: [a["kind"] for a in T.check_trade(dict(tr, **kw), price, date, [], {})["alerts"]]  # noqa: E731
+    assert k(125.0) == ["target1"] and k(136.0) == ["target2"] and k(99.0) == ["stop"] and k(110.0) == []
+    sold = [{"date": "2026-12-20", "units": 500, "price": 125.0}]
+    assert k(116.0, "2026-12-21", sells=sold) == ["protect"] and k(120.0, "2026-12-21", sells=sold) == []
+    assert "review" in k(110.0, "2027-06-05")
+    assert "dividend" in k(110.0, "2027-04-01")
+    # a dividend received lowers the stop: the ex-date drop alone does not trigger it
+    acts = [{"ticker": "Z", "type": "dividend", "ex_date": "2027-04-27", "amount": 8.75}]
+    s = T.check_trade(tr, 95.0, "2027-04-28", acts, {})
+    assert s["dividend_cash"] == 7875.0 and s["levels"]["stop"] == 92.0 and "stop" not in [a["kind"] for a in s["alerts"]]
+    # reserve: a 5% dip below the entry
+    assert "add" in [a["kind"] for a in T.check_trade(tr, 103.0, "2026-12-10", [], {}, None, 100000)["alerts"]]
+
+
+def test_volume_labels():
+    from ngxprices.portfolio import _vol_label
+    assert _vol_label(2.0, None, 1) == "heavy buying"
+    assert _vol_label(-2.0, None, 1) == "heavy selling"
+    assert _vol_label(0.5, None, 1) == "absorbed"
+    assert _vol_label(-4.2, 1.6, 1) == "late fade"
+    assert _vol_label(3.0, -2.0, 1) == "late lift"
+    assert _vol_label(0.0, -9.9, 1, -9.9) == "traded below the close"

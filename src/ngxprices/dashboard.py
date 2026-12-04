@@ -54,6 +54,7 @@ def build_data(data_dir="data") -> dict:
         status = P.rules_status(data_dir)
     except Exception as e:  # the page still shows everything else
         status = [{"error": f"{type(e).__name__}: {e}"}]
+    trades = _trades(data_dir)
     return {
         "built": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(),
         "date": date,
@@ -73,7 +74,39 @@ def build_data(data_dir="data") -> dict:
         "volume": P.volume_highlights(data_dir, date) if date else [],
         "buy_alerts": P.buy_alerts(data_dir) if date else [],
         "horizon_log": _load(data_dir, "horizon_log.json", []),
+        "trades": trades,
+        "trade_plan": _load(data_dir, "trades.json", {}),
+        "ideas": _ideas(data_dir, status, trades),
+        "buy_list": {k: v for k, v in (_load(data_dir, "buy_list.json", {}) or {}).items() if k != "items"},
+        "plan_status": _guard(lambda: _plan_status(data_dir)),
     }
+
+
+def _guard(fn):
+    try:
+        return fn()
+    except Exception as e:  # the page still shows everything else
+        return {"error": f"{type(e).__name__}: {e}"}
+
+
+def _plan_status(data_dir):
+    from .ideas import plan_status
+    return plan_status(data_dir)
+
+
+def _ideas(data_dir, status, trades):
+    from . import ideas as I
+    st = [s for s in status if s.get("ticker")]
+    tr = [t for t in trades if not t.get("error")]
+    return {"buy": _guard(lambda: I.buy_ideas(data_dir, st)), "sell": _guard(lambda: I.sell_ideas(data_dir, st, tr))}
+
+
+def _trades(data_dir):
+    from .trades import trade_status
+    try:
+        return trade_status(data_dir)
+    except Exception as e:  # the page still shows everything else
+        return [{"error": f"{type(e).__name__}: {e}"}]
 
 
 def build(data_dir="data", template="dashboard/template.html", out="dashboard/index.html") -> dict:

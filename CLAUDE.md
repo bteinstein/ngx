@@ -103,6 +103,18 @@ Value ₦10,159,793 · cost ₦8,023,767 · gain ₦2,136,026 · day +₦67,569 
   `data/horizon_log.json` on each refresh (flag: losing trade switched to long, or an investment up 50%+ switched to
   short); buy-stop alerts from `webinar_levels.json` on closes only (`buy_alerts`); unusual volume = 2× 20-day average
   with ₦10M+ traded, held and watched stocks, side up = buyers / down = sellers. Still open: items 3, 5, 8–12 in the doc.
+- **Short-term trades (27 Nov; `data/trades.json`, code `trades.py`, `ngxprices portfolio trades`):** owner plans
+  ₦200K Zenith + ₦200K GTCO, ₦100K reserve (use only on a 5%+ dip below entry). Profit is net of ~2% fees each way and
+  includes dividends received (after 10% tax). Take profit 1 at +10% net: sell half; take profit 2 at +20% net: sell
+  the rest; protect: after TP1, sell the rest if back to +5% net; stop: 10% below all-in unit cost (lowered by dividends
+  received); review at 6 months; dividend notice 45 days before the expected ex-date (Zenith ~27 Apr, GTCO ~14 Apr).
+  Buy limit ≤1% above the planned price; wait if 5%+ above. Every refresh reports trade alerts FIRST. Trade lots are
+  separate from the older lots (their own rules); record buys/sells in both `trades.json` and `transactions.json`.
+- **Buy and sell ideas (2 Dec; `data/buy_list.json`, code `ideas.py`, `ngxprices portfolio ideas`, dashboard Ideas tab):**
+  the open buy list (extra ₦500K items, GTCO trade budget left, Aradel) marked Buy/Near/Wait; sell ideas from the rules
+  and trades. When something on the list is bought, set its item `status` to `done`. The ₦2.2M plan is a sub-page of
+  Ideas; each plan line counts only the transaction ids in its `buys`. Trade lots (`trade` in holdings) are kept out of
+  the sell rules' average cost (they have their own rules).
 - Every refresh checks all holdings and regenerates `data/watchlist.json` (the dashboard's list).
   The old 2-week-low triggers (to 17 Nov) were replaced the same day; the six old losers are included.
 - Goal: serious capital appreciation; loss tolerance 20%. Check volume, dividend dates and live vs
@@ -139,5 +151,6 @@ Cash ₦200K: keep, or buy Wema above ₦32 or NGX Group. Aradel is NOT held in 
   fresh cloud session (official closes and volumes, dashboard, commit, push notification).
 - Price sources used so far: NGX official files (ngxprices), GTI Research price lists, APT Securities,
   Century Securities, Kobo Terminal. Cross-check two sources when not official.
+- Heavy volume (1 Dec 2026, owner): always report direction and price impact (`volume_line` in `portfolio.py`: move, avg traded price, label, ₦ on his holding, 5-day follow-through; holdings + plan stocks).
 - Keep answers short; he reads on a phone. Give information, not financial advice; the decision is his.
 - Commit data changes with a clear message (e.g. "Add 16 Nov closes").

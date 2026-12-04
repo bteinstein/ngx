@@ -557,5 +557,46 @@
   "bought_from": "2021-12-01",
   "horizon": "long",
   "horizon_note": "2026-11-25 owner confirmed; based on Q3 2026 / FY 2025 NGX filings"
+ },
+ {
+  "id": "A1-ZENITHBANK-TRADE",
+  "account": "Account 1",
+  "ticker": "ZENITHBANK",
+  "name": "Zenith Bank",
+  "sector": "Banking",
+  "units": 2850,
+  "unit_cost": 105.703207,
+  "bought_from": "2026-12-02",
+  "horizon": "short",
+  "horizon_note": "short-term trade lot T1-ZENITHBANK (rules in trades.json)",
+  "note": "Bought 2 Dec 2026 @ ₦103.80, total ₦301,254.14 incl. fees. Owner's Meristem order screenshots, 2 Dec 2026 (executed, filled); contract note numbers not yet seen.",
+  "trade": "T1-ZENITHBANK"
+ },
+ {
+  "id": "A1-GTCO-TRADE",
+  "account": "Account 1",
+  "ticker": "GTCO",
+  "name": "Guaranty Trust Holding",
+  "sector": "Banking",
+  "units": 1000,
+  "unit_cost": 114.56691,
+  "bought_from": "2026-12-02",
+  "horizon": "short",
+  "horizon_note": "short-term trade lot T2-GTCO (rules in trades.json)",
+  "note": "Bought 2 Dec 2026 @ ₦112.50, total ₦114,566.91 incl. fees. Owner's Meristem order screenshots, 2 Dec 2026 (executed, filled); contract note numbers not yet seen.",
+  "trade": "T2-GTCO"
+ },
+ {
+  "id": "A1-MTNN-2DEC",
+  "account": "Account 1",
+  "ticker": "MTNN",
+  "name": "MTN Nigeria",
+  "sector": "ICT",
+  "units": 100,
+  "unit_cost": 809.1168,
+  "bought_from": "2026-12-02",
+  "horizon": "long",
+  "horizon_note": "2026-12-02 extra ₦500K plan; same term as existing MTNN",
+  "note": "Bought 2 Dec 2026 @ ₦794.50, total ₦80,911.68 incl. fees. Owner's Meristem order screenshots, 2 Dec 2026 (executed, filled); contract note numbers not yet seen."
  }
 ]
