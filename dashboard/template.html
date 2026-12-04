@@ -70,6 +70,23 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
 .err{background:var(--red-bg);color:var(--down);padding:10px;border-radius:8px}
 footer{color:var(--muted);font-size:.75rem;margin-top:18px}
+.idea{border-top:1px solid var(--line);padding:10px 0}
+.idea:first-of-type{border-top:0;padding-top:2px}
+.idea .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.idea .tk{font-weight:700;font-size:1rem;cursor:pointer}
+.idea .nm{color:var(--muted);font-size:.8rem}
+.idea .amt{margin-left:auto;font-weight:650;font-variant-numeric:tabular-nums}
+.idea .line{font-size:.86rem;margin-top:3px}
+.idea ul{margin:4px 0 0;padding-left:18px;font-size:.82rem;color:var(--muted)}
+.idea .warn{color:var(--amber)}
+.idea details{margin-top:2px}.idea summary{cursor:pointer;font-size:.8rem}
+.meter{position:relative;height:8px;background:var(--soft);border-radius:4px;margin:6px 0 2px;overflow:hidden}
+.meter .fill{position:absolute;inset:0 auto 0 0;background:var(--bar);border-radius:4px}
+.linkcard{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
+.linkcard:hover{background:var(--soft)}
+.back{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:.9rem;cursor:pointer;margin-bottom:10px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:4px 12px;font-size:.84rem;margin-top:6px;font-variant-numeric:tabular-nums}
+.split .k{color:var(--muted);font-size:.75rem}
 @media (max-width:520px){th,td{padding:5px 6px}.tile .v{font-size:1.1rem}}
 </style>
 </head>
@@ -81,11 +98,11 @@ footer{color:var(--muted);font-size:.75rem;margin-top:18px}
 </header>
 <nav role="tablist" id="tabs">
   <button data-t="overview">Overview</button>
+  <button data-t="ideas">Ideas</button>
   <button data-t="rules">Sell rules</button>
   <button data-t="daily">Daily</button>
   <button data-t="holdings">Holdings</button>
   <button data-t="stock">Stock</button>
-  <button data-t="plan">₦2.2M plan</button>
 </nav>
 
 <section id="overview">
@@ -140,10 +157,35 @@ footer{color:var(--muted);font-size:.75rem;margin-top:18px}
   </div>
 </section>
 
+<section id="ideas">
+  <div class="tiles" id="idea-tiles"></div>
+  <div class="card">
+    <h2>Buy ideas</h2>
+    <div class="sub">Your buy list, checked against the latest prices.</div>
+    <div id="buy-ideas"></div>
+    <div class="note" id="buy-note"></div>
+  </div>
+  <div class="card">
+    <h2>Sell ideas</h2>
+    <div class="sub">Holdings where your sell rules or a trade call for action. Units shown by account.</div>
+    <div class="filters" id="sell-filter" style="margin-top:8px"></div>
+    <div id="sell-ideas"></div>
+    <div class="note">Exit = past the 20% loss limit or an earnings stop. Sell part = 15% (short term 10%) off a peak that was 20%+ above cost. Take profit = targets, cost recovery or size cap. Review = time stop only. Check volume, dividend dates and live vs official before acting. Information only, not advice.</div>
+  </div>
+  <div class="card linkcard" id="plan-link" role="button" tabindex="0">
+    <div><h2 style="margin:0">₦2.2M plan</h2><div class="sub" id="plan-link-sub"></div></div><div aria-hidden="true">›</div>
+  </div>
+</section>
+
 <section id="plan">
+  <button class="back" id="plan-back">‹ Ideas</button>
+  <h2 style="font-size:1.2rem;margin:0 0 2px">₦2.2M plan</h2>
+  <div class="sub" id="plan-sub" style="margin-bottom:10px"></div>
   <div class="tiles" id="plan-tiles"></div>
-  <div class="card"><h2>Orders</h2><div class="tbl"><table id="plan-table"></table></div>
-  <div class="note">Buy-stops: buy only on a close above the level. Aradel is not held in any account.</div></div>
+  <div class="card"><h2>Progress</h2><div class="meter"><div class="fill" id="plan-meter"></div></div><div class="sub" id="plan-meter-note"></div></div>
+  <div class="card"><h2>Bought lines, value since 12 Oct</h2><div class="chart" id="plan-chart"></div><div class="note" id="plan-chart-note"></div></div>
+  <div class="card"><h2>Each line</h2><div id="plan-lines"></div>
+  <div class="note">Buy-stops: buy only on a close above the level. Buys made later for other plans (the 2 Dec Zenith and GTCO trades, the extra ₦500K MTNN) are not counted here.</div></div>
   <div class="card"><h2>Levels from the webinar</h2><div class="tbl"><table id="webinar"></table></div></div>
 </section>
 
@@ -555,26 +597,109 @@ function stockTab(t) {
 }
 function openStock(t) { stockTab(t); select("stock"); window.scrollTo(0, 0); }
 
-// ---------- plan ----------
-function planTab() {
-  const rows = DATA.plan.map((p) => {
-    const c = lastClose(p.ticker), trig = p.trigger;
-    const state = p.action === "Buy now" ? "Buy now" : trig == null ? p.action : c == null ? "No close" : c > trig ? "Above the level" : `${pct((c / trig - 1) * 100)} to go`;
-    return { ...p, close: c, state };
+// ---------- ideas ----------
+const BUY_PILL = { buy: ["p-green", "Buy"], near: ["p-watch", "Near"], wait: ["p-note", "Wait"], "no price": ["p-note", "No price"] };
+const SELL_PILL = { exit: ["p-red", "Exit"], trade: ["p-amber", "Trade"], trim: ["p-amber", "Sell part"], profit: ["p-green", "Take profit"], review: ["p-note", "Review"] };
+const tag = (map, k, txt) => { const [c, t] = map[k] || ["p-note", k]; return el("span", { class: "pill " + c, text: txt || t }); };
+const errBox = (x, what) => el("div", { class: "err", text: `${what} failed at build: ${x.error}` });
+let sellFilter = "all";
+function ideasTab() {
+  const I = DATA.ideas || {}, buys = Array.isArray(I.buy) ? I.buy : [], sells = Array.isArray(I.sell) ? I.sell : [];
+  const t = $("#idea-tiles"); t.innerHTML = "";
+  const sumB = (st) => buys.filter((b) => b.state === st).reduce((s, b) => s + (b.amount || 0), 0);
+  const nS = (k) => sells.filter((x) => x.kind === k);
+  const sv = (rs) => rs.reduce((s, x) => s + x.value, 0);
+  t.append(
+    tile("Buy now", String(buys.filter((b) => b.state === "buy").length), `${N(sumB("buy"))} at their level`, "up"),
+    tile("Near / wait", `${buys.filter((b) => b.state === "near").length} / ${buys.filter((b) => b.state === "wait").length}`, `${N(sumB("near") + sumB("wait"))} waiting`),
+    tile("Exit", String(nS("exit").length), `${N(sv(nS("exit")))} held`, "down"),
+    tile("Sell part / profit", `${nS("trim").length} / ${nS("profit").length}`, `${N(sv(nS("trim")) + sv(nS("profit")))} held`));
+
+  const bh = $("#buy-ideas"); bh.innerHTML = "";
+  if (I.buy && I.buy.error) bh.append(errBox(I.buy, "Buy ideas"));
+  if (!buys.length && !(I.buy && I.buy.error)) bh.append(el("div", { class: "sub", text: "No open buy ideas (data/buy_list.json)." }));
+  for (const b of buys) {
+    const lvl = [b.limit != null ? `limit ₦${P2(b.limit)}` : null, b.level != null ? `close above ₦${P2(b.level)}` : null].filter(Boolean).join(" or ");
+    bh.append(el("div", { class: "idea" },
+      el("div", { class: "top" }, el("span", { class: "tk", text: b.ticker, onclick: () => hist[b.ticker] && openStock(b.ticker) }), tag(BUY_PILL, b.state),
+        el("span", { class: "nm", text: `${b.plan}${b.account_short ? " · " + b.account_short : ""}` }), el("span", { class: "amt", text: N(b.amount) })),
+      el("div", { class: "line" }, `${b.text}.`),
+      el("div", { class: "split" },
+        el("div", {}, el("div", { class: "k", text: "Price" }), `₦${P2(b.price)} `, el("span", { class: cls(b.chg_1d_pct), text: pct(b.chg_1d_pct) })),
+        el("div", {}, el("div", { class: "k", text: "Level" }), lvl || "—"),
+        el("div", {}, el("div", { class: "k", text: "About" }), b.units ? `${nf0.format(b.units)} units` : "—"),
+        el("div", {}, el("div", { class: "k", text: "Stop / targets" }), [b.stop ? `₦${P2(b.stop)}` : "—", (b.targets || []).map((x) => "₦" + P2(x)).join(" / ") || "—"].join(" · "))),
+      el("ul", {}, ...(b.cautions || []).map((c) => el("li", { class: "warn", text: c })), b.why ? el("li", { text: b.why }) : null)));
+  }
+  const bl = DATA.buy_list || {};
+  $("#buy-note").textContent = `Buy = level met (a limit at most ${bl.buy_limit_pct ?? 1}% above, or a close above a buy-stop). Near = within ${bl.near_pct ?? 3}% of a buy-stop or under ${bl.wait_if_up_pct ?? 5}% above a limit. Wait = further away. Units assume ~2% fees. Buy list set ${bl.set || "—"}.` + (live ? " Prices are from the live feed." : "");
+
+  const f = $("#sell-filter"); f.innerHTML = "";
+  ["all", "exit", "trim", "profit", "review", "trade"].forEach((k) => {
+    const n = k === "all" ? sells.length : sells.filter((x) => (k === "trade" ? x.source === "trade" : x.kind === k)).length; if (k !== "all" && !n) return;
+    f.append(el("button", { "aria-pressed": String(sellFilter === k), text: `${k === "all" ? "All" : k === "trade" ? "Trades" : SELL_PILL[k][1]} (${n})`, onclick: () => { sellFilter = k; ideasTab(); } }));
   });
+  const sh = $("#sell-ideas"); sh.innerHTML = "";
+  if (I.sell && I.sell.error) sh.append(errBox(I.sell, "Sell ideas"));
+  for (const x of sells.filter((x) => sellFilter === "all" || (sellFilter === "trade" ? x.source === "trade" : x.kind === sellFilter))) {
+    sh.append(el("div", { class: "idea" },
+      el("div", { class: "top" }, el("span", { class: "tk", text: x.ticker, onclick: () => hist[x.ticker] && openStock(x.ticker) }), tag(SELL_PILL, x.kind, x.action),
+        el("span", { class: "nm", text: `${x.horizon === "trade" ? "Trade" : x.horizon === "long" ? "Long term" : x.horizon === "short" ? "Short term" : ""}` }),
+        el("span", { class: "amt", text: N(x.value) })),
+      el("div", { class: "line" }, `₦${P2(x.price)} · cost ₦${P2(x.avg_cost)} · `, el("span", { class: cls(x.gain_pct), text: pct(x.gain_pct) }),
+        x.weight_pct != null ? ` · ${x.weight_pct.toFixed(1)}% of portfolio` : ""),
+      el("div", { class: "line sub" }, `Held in: ${x.where || "—"}`),
+      el("ul", {}, ...x.reasons.slice(0, 2).map((r) => el("li", { text: r }))),
+      x.reasons.length > 2 ? el("details", {}, el("summary", { class: "sub", text: `${x.reasons.length - 2} more` }), el("ul", {}, ...x.reasons.slice(2).map((r) => el("li", { text: r })))) : null));
+  }
+  const ps = DATA.plan_status || {};
+  $("#plan-link-sub").textContent = ps.error ? "Plan check failed at build" : `${N(ps.spent)} of ${N(ps.planned)} bought · now ${N(ps.value)} (${pct(ps.pl_pct)}) · ${N(ps.unspent)} not used`;
+}
+$("#plan-link").addEventListener("click", () => { select("plan"); window.scrollTo(0, 0); });
+$("#plan-link").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select("plan"); } });
+$("#plan-back").addEventListener("click", () => { select("ideas"); window.scrollTo(0, 0); });
+
+// ---------- ₦2.2M plan (sub-page of Ideas) ----------
+const PLAN_PILL = { Bought: ["p-green", "Bought"], "Not bought": ["p-note", "Not bought"], Waiting: ["p-watch", "Waiting"], Triggered: ["p-amber", "Triggered"], Cash: ["p-note", "Cash"] };
+function planTab() {
+  const ps = DATA.plan_status || {};
+  if (ps.error) { $("#plan-lines").replaceChildren(errBox(ps, "Plan check")); return; }
+  const rows = ps.rows || [];
+  $("#plan-sub").textContent = `Started ${fdate(ps.since)} · prices ${fdate(DATA.date)}${live ? " (live feed)" : ""}`;
   const t = $("#plan-tiles"); t.innerHTML = "";
-  const sum = (f) => rows.filter(f).reduce((s, r) => s + (r.amount || 0), 0);
-  t.append(tile("Plan", N(sum(() => true)), "started 12 Oct 2026"), tile("Buy now", N(sum((r) => r.action === "Buy now"))),
-    tile("Buy-stops", N(sum((r) => r.trigger != null))), tile("Other / cash", N(sum((r) => r.action !== "Buy now" && r.trigger == null))));
-  table($("#plan-table"), [
-    { h: "Stock", l: 1, f: (r) => r.ticker || "Cash" },
-    { h: "Action", l: 1, f: (r) => r.action },
-    { h: "Amount", v: (r) => r.amount, f: (r) => N(r.amount) },
-    { h: "Level", v: (r) => r.trigger, f: (r) => r.trigger == null ? "—" : P2(r.trigger) },
-    { h: "Latest close", v: (r) => r.close, f: (r) => P2(r.close) },
-    { h: "Status", l: 1, f: (r) => r.state },
-    { h: "Held now", f: (r) => byTicker[r.ticker] ? nf0.format(byTicker[r.ticker].units) + " units" : "—" },
-  ], rows, { click: (r) => r.ticker && hist[r.ticker] && openStock(r.ticker) });
+  const nb = rows.filter((r) => r.state === "Bought").length;
+  t.append(tile("Planned", N(ps.planned), `${rows.length} lines`), tile("Bought", N(ps.spent), `${nb} of ${rows.length} lines`),
+    tile("Worth now", N(ps.value), Ns(ps.pl) + " · " + pct(ps.pl_pct), cls(ps.pl)), tile("Not used", N(ps.unspent), "lines not bought"));
+  $("#plan-meter").style.width = `${Math.min(100, ps.spent / ps.planned * 100).toFixed(1)}%`;
+  $("#plan-meter-note").textContent = `${(ps.spent / ps.planned * 100).toFixed(0)}% of the ₦2.2M is invested. Open: ${rows.filter((r) => r.state !== "Bought").map((r) => `${r.ticker === "CASH" ? "cash" : r.ticker} ${N(r.amount)}`).join(", ")}.`;
+
+  // value of the bought lines by day, from the first buy
+  const bought = rows.filter((r) => r.units && hist[r.ticker]);
+  const start = bought.reduce((m, r) => Math.min(m, ...r.bought.map((b) => +new Date(b.date))), Infinity);
+  const days = [...new Set(bought.flatMap((r) => hist[r.ticker].d))].filter((d) => +new Date(d) >= start).sort();
+  const at = (r, d) => { const h = hist[r.ticker]; let c = null; for (let i = 0; i < h.d.length && h.d[i] <= d; i++) c = h.c[i]; return c; };
+  const pts = days.map((d) => ({ d, y: bought.reduce((s, r) => s + r.units * (at(r, d) || 0), 0) }));
+  if (pts.length) lineChart($("#plan-chart"), pts, { label: "Bought plan lines value by day", tip: (p) => `${sdate(p.d)}: ${N(p.y)} (${Ns(p.y - ps.spent)})`,
+    refs: [{ y: ps.spent, label: "cost", color: "var(--muted)" }] });
+  $("#plan-chart-note").textContent = `${bought.map((r) => r.ticker).join(", ")} at each close, against ${N(ps.spent)} paid (fees included). Dividends not counted.`;
+
+  const host = $("#plan-lines"); host.innerHTML = "";
+  for (const r of rows) {
+    const isCash = r.ticker === "CASH";
+    const cells = r.state === "Bought" ? [
+      ["Paid", `${N(r.spent)} of ${N(r.amount)}`], ["Units", `${nf0.format(r.units)} @ ₦${P2(r.avg_price)}`],
+      ["Now", `₦${P2(r.price)} · ${N(r.value)}`], ["Gain", el("span", { class: cls(r.pl), text: `${Ns(r.pl)} (${pct(r.pl_pct)})` })],
+    ] : isCash ? [["Amount", N(r.amount)], ["Wema", `₦${P2(lastClose("WEMABANK"))} ${lastClose("WEMABANK") > 32 ? "(above ₦32)" : "(below ₦32)"}`], ["NGX Group", `₦${P2(lastClose("NGXGROUP"))}`]]
+      : [["Amount", N(r.amount)], ["Price", `₦${P2(r.price)}`], ["Level", r.trigger ? `close above ₦${P2(r.trigger)}` : "buy now"],
+        ["Distance", r.gap_pct == null ? "—" : r.gap_pct > 0 ? `${pct(r.gap_pct)} above` : `${Math.abs(r.gap_pct).toFixed(1)}% to go`]];
+    const lt = status[r.ticker];
+    host.append(el("div", { class: "idea" },
+      el("div", { class: "top" }, el("span", { class: "tk", text: isCash ? "Cash" : r.ticker, onclick: () => !isCash && hist[r.ticker] && openStock(r.ticker) }), tag(PLAN_PILL, r.state),
+        el("span", { class: "nm", text: isCash ? "reserve" : r.name }), lt ? pill(lt.light) : null, el("span", { class: "amt", text: N(r.amount) })),
+      el("div", { class: "split" }, ...cells.map(([k, v]) => el("div", {}, el("div", { class: "k", text: k }), v))),
+      r.trigger && r.price != null && r.state !== "Bought" ? el("div", { class: "meter", title: "price vs level" }, el("div", { class: "fill", style: `width:${Math.min(100, r.price / r.trigger * 100).toFixed(1)}%` })) : null,
+      el("ul", {}, el("li", { text: r.update || r.action }))));
+  }
   table($("#webinar"), [
     { h: "Stock", l: 1, f: (w) => w.ticker },
     { h: "Rule", l: 1, f: (w) => (w.rule || "").replace("_", " ") },
@@ -588,9 +713,9 @@ function planTab() {
 
 // ---------- tabs ----------
 const drawn = {};
-const render = { overview, rules, daily: dailyTab, holdings: holdingsTab, stock: () => stockTab(picker.value || positions[0].ticker), plan: planTab };
+const render = { overview, ideas: ideasTab, rules, daily: dailyTab, holdings: holdingsTab, stock: () => stockTab(picker.value || positions[0].ticker), plan: planTab };
 function select(t) {
-  document.querySelectorAll("#tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.t === t)));
+  document.querySelectorAll("#tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.t === (t === "plan" ? "ideas" : t))));
   document.querySelectorAll("section").forEach((s) => s.classList.toggle("on", s.id === t));
   if (!drawn[t]) { drawn[t] = true; render[t](); }
   try { localStorage.setItem("ngx-tab", t); } catch (e) {}

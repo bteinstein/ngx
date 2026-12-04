@@ -39,6 +39,9 @@ def main(argv=None) -> int:
     q = psub.add_parser("trades", help="short-term trade plans (data/trades.json): buy/sell alerts at the latest prices")
     q.add_argument("--json", action="store_true")
     q.add_argument("--data-dir", default="data")
+    q = psub.add_parser("ideas", help="buy ideas (data/buy_list.json) and sell ideas (sell rules + trades) at the latest prices")
+    q.add_argument("--json", action="store_true")
+    q.add_argument("--data-dir", default="data")
     q = psub.add_parser("stage", help="copy the dashboard's three data files into a folder, with dated names")
     q.add_argument("--data-dir", default="data")
     q.add_argument("--out", required=True)
@@ -113,6 +116,20 @@ def _portfolio(a, f) -> int:
         return 0
     if a.pcmd == "stage":
         print(json.dumps(P.stage_dashboard_files(a.data_dir, a.out), indent=1))
+        return 0
+    if a.pcmd == "ideas":
+        from . import ideas as I
+        st = P.rules_status(a.data_dir)
+        b, sl = I.buy_ideas(a.data_dir, st), I.sell_ideas(a.data_dir, st)
+        if a.json:
+            print(json.dumps({"buy": b, "sell": sl}, indent=1, ensure_ascii=False, default=str))
+            return 0
+        print("BUY IDEAS")
+        for r in b:
+            print(f"  {r['ticker']:<11} {r['state'].upper():<5} \u20a6{r['amount']:,.0f}  {r['text']}" + "".join("\n              CAUTION: " + c for c in r["cautions"]))
+        print("SELL IDEAS")
+        for r in sl:
+            print(f"  {r['ticker']:<11} {r['action']:<12} \u20a6{r['value']:,.0f}  held in {r['where']}" + "".join("\n              " + x for x in r["reasons"]))
         return 0
     if a.pcmd == "trades":
         from .trades import trade_status
