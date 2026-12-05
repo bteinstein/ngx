@@ -7,9 +7,9 @@
   "chg_7d_pct": -6.93,
   "as_of": "2026-12-03",
   "prev_close": 25.4,
-  "volume": 19149653,
-  "trades": 1419,
-  "value_ngn": 478560285.65
+  "volume": 21975841,
+  "trades": 1526,
+  "value_ngn": 548930916.65
  },
  {
   "ticker": "AFRIPRUD",
@@ -19,9 +19,9 @@
   "chg_7d_pct": -13.73,
   "as_of": "2026-12-03",
   "prev_close": 11.0,
-  "volume": 1017369,
-  "trades": 157,
-  "value_ngn": 10676649.95
+  "volume": 1181069,
+  "trades": 170,
+  "value_ngn": 12356030.95
  },
  {
   "ticker": "ARADEL",
@@ -31,9 +31,9 @@
   "chg_7d_pct": -0.6,
   "as_of": "2026-12-03",
   "prev_close": 1159.4,
-  "volume": 417233,
-  "trades": 653,
-  "value_ngn": 435382635.5
+  "volume": 435466,
+  "trades": 707,
+  "value_ngn": 454408771.0
  },
  {
   "ticker": "BUACEMENT",
@@ -43,9 +43,9 @@
   "chg_7d_pct": 0.0,
   "as_of": "2026-12-03",
   "prev_close": 298.0,
-  "volume": 517519,
-  "trades": 571,
-  "value_ngn": 140461932.6
+  "volume": 584323,
+  "trades": 606,
+  "value_ngn": 158573028.6
  },
  {
   "ticker": "BUAFOODS",
@@ -55,9 +55,9 @@
   "chg_7d_pct": 0.0,
   "as_of": "2026-12-03",
   "prev_close": 760.6,
-  "volume": 28753,
-  "trades": 267,
-  "value_ngn": 19723986.6
+  "volume": 29494,
+  "trades": 278,
+  "value_ngn": 20231275.2
  },
  {
   "ticker": "CADBURY",
@@ -67,9 +67,9 @@
   "chg_7d_pct": -8.29,
   "as_of": "2026-12-03",
   "prev_close": 58.0,
-  "volume": 399683,
-  "trades": 219,
-  "value_ngn": 23155119.6
+  "volume": 404605,
+  "trades": 229,
+  "value_ngn": 23438044.6
  },
  {
   "ticker": "CUSTODIAN",
@@ -79,9 +79,9 @@
   "chg_7d_pct": 12.4,
   "as_of": "2026-12-03",
   "prev_close": 68.0,
-  "volume": 310495,
-  "trades": 124,
-  "value_ngn": 20718932.4
+  "volume": 335851,
+  "trades": 130,
+  "value_ngn": 22355919.0
  },
  {
   "ticker": "CWG",
@@ -91,9 +91,9 @@
   "chg_7d_pct": 0.84,
   "as_of": "2026-12-03",
   "prev_close": 17.95,
-  "volume": 1136143,
-  "trades": 113,
-  "value_ngn": 20753295.1
+  "volume": 2290586,
+  "trades": 150,
+  "value_ngn": 41718180.6
  },
  {
   "ticker": "DANGCEM",
@@ -103,9 +103,9 @@
   "chg_7d_pct": 0.0,
   "as_of": "2026-12-03",
   "prev_close": 1323.0,
-  "volume": 79468,
-  "trades": 390,
-  "value_ngn": 94622547.6
+  "volume": 127599,
+  "trades": 416,
+  "value_ngn": 151932129.3
  },
  {
   "ticker": "DANGSUGAR",
@@ -115,57 +115,57 @@
   "chg_7d_pct": -1.25,
   "as_of": "2026-12-03",
   "prev_close": 63.0,
-  "volume": 1330790,
-  "trades": 758,
-  "value_ngn": 86487086.6
+  "volume": 1633901,
+  "trades": 814,
+  "value_ngn": 106161590.6
  },
  {
   "ticker": "ELLAHLAKES",
   "name": "Ellah Lakes",
-  "price": 7.2,
-  "chg_1d_pct": 2.86,
-  "chg_7d_pct": 4.35,
+  "price": 7.55,
+  "chg_1d_pct": 7.86,
+  "chg_7d_pct": 9.42,
   "as_of": "2026-12-03",
   "prev_close": 7.0,
-  "volume": 1647997,
-  "trades": 92,
-  "value_ngn": 11791818.7
+  "volume": 2663902,
+  "trades": 111,
+  "value_ngn": 19323003.7
  },
  {
   "ticker": "FCMB",
   "name": "FCMB Group",
-  "price": 12.75,
-  "chg_1d_pct": -2.67,
-  "chg_7d_pct": -3.41,
+  "price": 13.15,
+  "chg_1d_pct": 0.38,
+  "chg_7d_pct": -0.38,
   "as_of": "2026-12-03",
   "prev_close": 13.1,
-  "volume": 18270830,
-  "trades": 451,
-  "value_ngn": 233847403.65
+  "volume": 30109016,
+  "trades": 550,
+  "value_ngn": 388886415.2
  },
  {
   "ticker": "FIDELITYBK",
   "name": "Fidelity Bank",
-  "price": 21.1,
-  "chg_1d_pct": 2.43,
-  "chg_7d_pct": -4.09,
+  "price": 22.0,
+  "chg_1d_pct": 6.8,
+  "chg_7d_pct": 0.0,
   "as_of": "2026-12-03",
   "prev_close": 20.6,
-  "volume": 2497193,
-  "trades": 339,
-  "value_ngn": 51878946.35
+  "volume": 34962395,
+  "trades": 402,
+  "value_ngn": 765859071.4
  },
  {
   "ticker": "FIRSTHOLDCO",
   "name": "First HoldCo",
-  "price": 101.5,
-  "chg_1d_pct": 0.3,
-  "chg_7d_pct": -2.87,
+  "price": 102.7,
+  "chg_1d_pct": 1.48,
+  "chg_7d_pct": -1.72,
   "as_of": "2026-12-03",
   "prev_close": 101.2,
-  "volume": 6873467,
-  "trades": 893,
-  "value_ngn": 697283011.4
+  "volume": 12722019,
+  "trades": 1018,
+  "value_ngn": 1319564644.85
  },
  {
   "ticker": "GTCO",
@@ -175,9 +175,9 @@
   "chg_7d_pct": 1.36,
   "as_of": "2026-12-03",
   "prev_close": 113.1,
-  "volume": 4890122,
-  "trades": 1920,
-  "value_ngn": 550852662.7
+  "volume": 5247479,
+  "trades": 2113,
+  "value_ngn": 590693494.7
  },
  {
   "ticker": "GUINNESS",
@@ -187,9 +187,9 @@
   "chg_7d_pct": 0.0,
   "as_of": "2026-12-03",
   "prev_close": 416.0,
-  "volume": 35173,
-  "trades": 139,
-  "value_ngn": 13333955.5
+  "volume": 53927,
+  "trades": 150,
+  "value_ngn": 20454450.0
  },
  {
   "ticker": "HONYFLOUR",
@@ -199,9 +199,9 @@
   "chg_7d_pct": -6.25,
   "as_of": "2026-12-03",
   "prev_close": 35.45,
-  "volume": 4682062,
-  "trades": 413,
-  "value_ngn": 153053352.05
+  "volume": 4776968,
+  "trades": 431,
+  "value_ngn": 156160833.25
  },
  {
   "ticker": "INTBREW",
@@ -211,9 +211,9 @@
   "chg_7d_pct": -0.55,
   "as_of": "2026-12-03",
   "prev_close": 9.05,
-  "volume": 397715,
-  "trades": 71,
-  "value_ngn": 3587987.5
+  "volume": 450017,
+  "trades": 77,
+  "value_ngn": 4056205.5
  },
  {
   "ticker": "JBERGER",
@@ -223,9 +223,9 @@
   "chg_7d_pct": 0.0,
   "as_of": "2026-12-03",
   "prev_close": 279.8,
-  "volume": 1016,
-  "trades": 29,
-  "value_ngn": 255930.4
+  "volume": 1026,
+  "trades": 30,
+  "value_ngn": 258449.4
  },
  {
   "ticker": "LASACO",
@@ -235,9 +235,9 @@
   "chg_7d_pct": 9.2,
   "as_of": "2026-12-03",
   "prev_close": 1.96,
-  "volume": 6971811,
-  "trades": 116,
-  "value_ngn": 12737840.47
+  "volume": 6971876,
+  "trades": 117,
+  "value_ngn": 12737958.77
  },
  {
   "ticker": "LINKASSURE",
@@ -247,9 +247,9 @@
   "chg_7d_pct": -4.57,
   "as_of": "2026-12-03",
   "prev_close": 1.67,
-  "volume": 300083,
-  "trades": 47,
-  "value_ngn": 488690.25
+  "volume": 524548,
+  "trades": 58,
+  "value_ngn": 844039.37
  },
  {
   "ticker": "MANSARD",
@@ -259,9 +259,9 @@
   "chg_7d_pct": -6.98,
   "as_of": "2026-12-03",
   "prev_close": 12.0,
-  "volume": 169768,
-  "trades": 108,
-  "value_ngn": 2087292.8
+  "volume": 171188,
+  "trades": 110,
+  "value_ngn": 2104542.8
  },
  {
   "ticker": "MTNN",
@@ -271,9 +271,9 @@
   "chg_7d_pct": -0.06,
   "as_of": "2026-12-03",
   "prev_close": 796.0,
-  "volume": 737707,
-  "trades": 2568,
-  "value_ngn": 585660869.0
+  "volume": 795036,
+  "trades": 2726,
+  "value_ngn": 631193593.0
  },
  {
   "ticker": "NB",
@@ -283,9 +283,9 @@
   "chg_7d_pct": 5.88,
   "as_of": "2026-12-03",
   "prev_close": 72.0,
-  "volume": 2887732,
-  "trades": 219,
-  "value_ngn": 207159783.8
+  "volume": 2932824,
+  "trades": 230,
+  "value_ngn": 210324190.05
  },
  {
   "ticker": "NESTLE",
@@ -295,9 +295,9 @@
   "chg_7d_pct": 0.0,
   "as_of": "2026-12-03",
   "prev_close": 2650.0,
-  "volume": 17286,
-  "trades": 132,
-  "value_ngn": 42806102.5
+  "volume": 18011,
+  "trades": 142,
+  "value_ngn": 44564329.7
  },
  {
   "ticker": "NGXGROUP",
@@ -307,9 +307,9 @@
   "chg_7d_pct": 1.79,
   "as_of": "2026-12-03",
   "prev_close": 171.0,
-  "volume": 708315,
-  "trades": 739,
-  "value_ngn": 121192779.3
+  "volume": 753437,
+  "trades": 780,
+  "value_ngn": 128875634.4
  },
  {
   "ticker": "NNFM",
@@ -326,14 +326,14 @@
  {
   "ticker": "OANDO",
   "name": "Oando",
-  "price": 47.55,
-  "chg_1d_pct": -2.96,
-  "chg_7d_pct": 30.99,
+  "price": 50.0,
+  "chg_1d_pct": 2.04,
+  "chg_7d_pct": 37.74,
   "as_of": "2026-12-03",
   "prev_close": 49.0,
-  "volume": 8152768,
-  "trades": 771,
-  "value_ngn": 387526342.2
+  "volume": 58875492,
+  "trades": 1064,
+  "value_ngn": 2921940373.25
  },
  {
   "ticker": "OKOMUOIL",
@@ -343,9 +343,9 @@
   "chg_7d_pct": 0.0,
   "as_of": "2026-12-03",
   "prev_close": 1137.1,
-  "volume": 8155,
-  "trades": 126,
-  "value_ngn": 8345827.0
+  "volume": 8681,
+  "trades": 139,
+  "value_ngn": 8884135.4
  },
  {
   "ticker": "PRESCO",
@@ -355,9 +355,9 @@
   "chg_7d_pct": 0.0,
   "as_of": "2026-12-03",
   "prev_close": 1656.8,
-  "volume": 16995,
-  "trades": 107,
-  "value_ngn": 25342944.0
+  "volume": 17244,
+  "trades": 117,
+  "value_ngn": 25714252.8
  },
  {
   "ticker": "PZ",
@@ -367,9 +367,9 @@
   "chg_7d_pct": -3.47,
   "as_of": "2026-12-03",
   "prev_close": 62.5,
-  "volume": 293603,
-  "trades": 152,
-  "value_ngn": 17760864.75
+  "volume": 299082,
+  "trades": 164,
+  "value_ngn": 18101002.45
  },
  {
   "ticker": "SEPLAT",
@@ -379,9 +379,9 @@
   "chg_7d_pct": 0.0,
   "as_of": "2026-12-03",
   "prev_close": 16241.9,
-  "volume": 10028,
-  "trades": 394,
-  "value_ngn": 156600606.3
+  "volume": 13567,
+  "trades": 423,
+  "value_ngn": 212498993.7
  },
  {
   "ticker": "STANBIC",
@@ -391,21 +391,21 @@
   "chg_7d_pct": 0.0,
   "as_of": "2026-12-03",
   "prev_close": 165.0,
-  "volume": 947816,
-  "trades": 209,
-  "value_ngn": 153831232.5
+  "volume": 1095400,
+  "trades": 226,
+  "value_ngn": 177887857.1
  },
  {
   "ticker": "STERLINGNG",
   "name": "Sterling Financial Holdings",
-  "price": 72.9,
-  "chg_1d_pct": -2.47,
-  "chg_7d_pct": -2.8,
+  "price": 72.3,
+  "chg_1d_pct": -3.28,
+  "chg_7d_pct": -3.6,
   "as_of": "2026-12-03",
   "prev_close": 74.75,
-  "volume": 2930802,
-  "trades": 141,
-  "value_ngn": 214741126.0
+  "volume": 4467212,
+  "trades": 179,
+  "value_ngn": 328616777.1
  },
  {
   "ticker": "SUNUASSUR",
@@ -427,9 +427,9 @@
   "chg_7d_pct": 0.0,
   "as_of": "2026-12-03",
   "prev_close": 290.5,
-  "volume": 5646,
-  "trades": 38,
-  "value_ngn": 1516165.6
+  "volume": 5676,
+  "trades": 41,
+  "value_ngn": 1524280.6
  },
  {
   "ticker": "TRANSCORP",
@@ -439,21 +439,21 @@
   "chg_7d_pct": 0.82,
   "as_of": "2026-12-03",
   "prev_close": 30.0,
-  "volume": 3036150,
-  "trades": 493,
-  "value_ngn": 92442459.05
+  "volume": 3076958,
+  "trades": 525,
+  "value_ngn": 93669598.45
  },
  {
   "ticker": "UBA",
   "name": "United Bank for Africa",
-  "price": 37.7,
-  "chg_1d_pct": -0.26,
-  "chg_7d_pct": -0.79,
+  "price": 37.95,
+  "chg_1d_pct": 0.4,
+  "chg_7d_pct": -0.13,
   "as_of": "2026-12-03",
   "prev_close": 37.8,
-  "volume": 19978971,
-  "trades": 888,
-  "value_ngn": 755800783.8
+  "volume": 24912946,
+  "trades": 974,
+  "value_ngn": 941687632.6
  },
  {
   "ticker": "UCAP",
@@ -463,9 +463,9 @@
   "chg_7d_pct": 2.19,
   "as_of": "2026-12-03",
   "prev_close": 16.5,
-  "volume": 5277550,
-  "trades": 347,
-  "value_ngn": 86060415.35
+  "volume": 6163431,
+  "trades": 383,
+  "value_ngn": 100579330.2
  },
  {
   "ticker": "UPDCREIT",
@@ -475,9 +475,9 @@
   "chg_7d_pct": -4.21,
   "as_of": "2026-12-03",
   "prev_close": 18.5,
-  "volume": 1805396,
-  "trades": 389,
-  "value_ngn": 32731433.7
+  "volume": 1938427,
+  "trades": 405,
+  "value_ngn": 35152413.3
  },
  {
   "ticker": "VFDGROUP",
@@ -487,9 +487,9 @@
   "chg_7d_pct": -5.17,
   "as_of": "2026-12-03",
   "prev_close": 11.0,
-  "volume": 2436065,
-  "trades": 74,
-  "value_ngn": 26825465.85
+  "volume": 2447560,
+  "trades": 76,
+  "value_ngn": 26951910.85
  },
  {
   "ticker": "WEMABANK",
@@ -499,20 +499,20 @@
   "chg_7d_pct": 3.7,
   "as_of": "2026-12-03",
   "prev_close": 33.6,
-  "volume": 1489780,
-  "trades": 322,
-  "value_ngn": 49958114.2
+  "volume": 2142680,
+  "trades": 353,
+  "value_ngn": 71977264.65
  },
  {
   "ticker": "ZENITHBANK",
   "name": "Zenith Bank",
-  "price": 103.4,
-  "chg_1d_pct": 0.39,
-  "chg_7d_pct": 1.37,
+  "price": 103.0,
+  "chg_1d_pct": 0.0,
+  "chg_7d_pct": 0.98,
   "as_of": "2026-12-03",
   "prev_close": 103.0,
-  "volume": 36124797,
-  "trades": 2315,
-  "value_ngn": 3857675556.3
+  "volume": 43162311,
+  "trades": 2695,
+  "value_ngn": 4584659529.2
  }
 ]
