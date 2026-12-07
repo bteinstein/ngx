@@ -169,6 +169,14 @@ def status(data_dir, date: str, rows: list[dict]) -> dict:
                           gain_pct=r.get("gain_pct"), weight_pct=r.get("weight_pct"),
                           add_on_zone=bool(r.get("add_on_zone"))))
     cands.sort(key=lambda c: (not c["add_on_zone"], -c["yield_pct"]))
+    try:  # item 11: mark bank adds that would take banks past the warning level
+        from .checks import sector_view
+        sv = sector_view(data_dir, rows)
+        for c in cands:
+            if c["ticker"] in sv["bank_tickers"] and max(waiting, cfg["threshold_ngn"]) > sv["bank_room_ngn"]:
+                c["bank_cap_note"] = f"would take banks past {sv['bank_warn_pct']}% (now {sv['bank_pct']:.1f}%)"
+    except Exception:  # noqa: BLE001
+        pass
 
     meta = _load(data_dir, "dividend_meta.json", {})
     cutoff = (dt.date.fromisoformat(date) - dt.timedelta(days=round(365.25 * cfg["no_dividend_years"]))).isoformat()
@@ -195,5 +203,6 @@ def summary_line(s: dict) -> str:
         f" (reinvest at ₦{s['threshold_ngn']:,.0f} or the quarter end)"
     if s["candidates"]:
         txt += "; best long-term adds: " + ", ".join(
-            f"{c['ticker']} ({c['yield_pct']:.1f}% yield{', add-on zone' if c['add_on_zone'] else ''})" for c in s["candidates"])
+            f"{c['ticker']} ({c['yield_pct']:.1f}% yield{', add-on zone' if c['add_on_zone'] else ''}"
+            f"{'; ' + c['bank_cap_note'] if c.get('bank_cap_note') else ''})" for c in s["candidates"])
     return txt

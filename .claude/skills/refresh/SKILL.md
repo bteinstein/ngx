@@ -68,5 +68,7 @@ FIRST, as its own line, with the units and the account. Never skip them. New buy
 From the JSON: value and day P/L (₦ and %), the source (official or live, and time), the top 3 up and
 down, any sell-rule flags (losers, sell-part reviews, new AMBER early warnings, new take-profit flags; or "all within the rules"), heavy-volume stocks (≥2× their average, ₦10M+ traded), each as its `volume_line` (direction ▲/▼ with % and prev→close, avg traded price when 3%+ off the close, label: heavy buying/selling, absorbed, late fade/lift, traded below/above the close; ₦ effect on his holding; earlier heavy days in the last 5 sessions with the move since; plan stocks not held marked "not held"). Owner's rule, 1 Dec 2026: never report heavy volume without direction and price impact, buy levels hit (`buy_alerts` triggered or in range), any
 the dividends line (`dividends`: cash waiting to reinvest, and when `due` is true lead with "REINVEST NOW" plus the
-best long-term adds; the CLI prints it as `summary_line`), any
+best long-term adds; the CLI prints it as `summary_line`), the portfolio checks (`checks`; CLI lines from
+`checks.lines`: LOSERS CAP with each loser's HOLD/SELL/YOUR CALL, NO PLAN lots (ask the owner for a plan), BANKS above 25%,
+and in Oct–Dec the year-end swap list; for a swap candidate that passes, read its latest NGX filing before reporting), any
 upgraded days, and the dashboard link (https://claude.ai/artifact/9NrKbJXXmo562j7y8Wi9vu). Information only, no advice.

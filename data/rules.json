@@ -85,5 +85,48 @@
   "reinvest_from": "2026-12-07",
   "candidates": 3
  },
- "dividends_note": "Owner's choice, 7 Dec 2026 (webinar item 8): dividends go to the bank; reinvest by hand once a quarter, or earlier once the cash waiting reaches threshold_ngn. Total return counts dividends net of tax_pct withholding tax. Long-term holdings with no dividend in no_dividend_years are flagged. A long-term holding on warning with earnings rising is an 'add-on zone' (a place to reinvest), not a warning. Record bank-alert amounts in dividends.json -> confirmed, and each reinvestment in dividends.json -> reinvested."
+ "dividends_note": "Owner's choice, 7 Dec 2026 (webinar item 8): dividends go to the bank; reinvest by hand once a quarter, or earlier once the cash waiting reaches threshold_ngn. Total return counts dividends net of tax_pct withholding tax. Long-term holdings with no dividend in no_dividend_years are flagged. A long-term holding on warning with earnings rising is an 'add-on zone' (a place to reinvest), not a warning. Record bank-alert amounts in dividends.json -> confirmed, and each reinvestment in dividends.json -> reinvested.",
+ "losers_cap": {
+  "loss_pct": 10,
+  "max_share_pct": 20,
+  "max_value_pct": 10,
+  "sharp_fall_pct": 20
+ },
+ "buy_plan": {
+  "from": "2026-12-01",
+  "trade": {
+   "target_pct": 30,
+   "sell_pct": 50,
+   "stop_pct": 15,
+   "review_weeks": 8
+  },
+  "invest": {
+   "loss_limit_pct": 20,
+   "note": "20% loss limit while earnings rise"
+  }
+ },
+ "swap": {
+  "months": [
+   10,
+   11,
+   12
+  ],
+  "down_pct": 30,
+  "min_value_ngn": 10000000,
+  "avg_days": 20,
+  "low_days": 10
+ },
+ "concentration": {
+  "bank_warn_pct": 25,
+  "bank_sectors": [
+   "Banking"
+  ]
+ },
+ "vs_market": {
+  "days": 20
+ },
+ "eps_trend": {
+  "slowing_reports": 3
+ },
+ "webinar_items_note": "Owner's choices 7 Dec 2026 (webinar items 3, 5, 9-12): losers_cap = warning when more than max_share_pct of holdings are loss_pct+ below cost or losers are over max_value_pct of the portfolio, with a hold/sell card per loser; buy_plan = every lot bought from 'from' needs a plan in holdings.json (plan: target_pct/stop_pct for a trade, reason for an investment), defaults apply until then; eps_trend = note on long-term holdings after slowing_reports reports of slowing EPS growth; swap = Oct-Dec list of this year's big losers that are turning; concentration = warning above bank_warn_pct in banks; vs_market = early-warning sign when a holding fell over 'days' trading days while the market (index rebuilt from NGX market caps) rose."
 }
