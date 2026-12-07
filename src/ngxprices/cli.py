@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import sys
 
@@ -43,6 +44,9 @@ def main(argv=None) -> int:
     q.add_argument("--json", action="store_true")
     q.add_argument("--data-dir", default="data")
     q = psub.add_parser("ideas", help="buy ideas (data/buy_list.json) and sell ideas (sell rules + trades) at the latest prices")
+    q.add_argument("--json", action="store_true")
+    q.add_argument("--data-dir", default="data")
+    q = psub.add_parser("dividends", help="dividends received, cash waiting to reinvest, and the best long-term adds")
     q.add_argument("--json", action="store_true")
     q.add_argument("--data-dir", default="data")
     q = psub.add_parser("stage", help="copy the dashboard's three data files into a folder, with dated names")
@@ -149,6 +153,27 @@ def _portfolio(a, f) -> int:
         if ba:
             print("\nBuy levels (closes): " + "; ".join(b["text"] for b in ba))
         return 0
+    if a.pcmd == "dividends":
+        from . import dividends as DV
+        pf = P.latest_prices_file(a.data_dir)
+        date = pf.stem.split("_", 1)[1] if pf else dt.date.today().isoformat()
+        s = DV.status(a.data_dir, date, P.rules_status(a.data_dir))
+        if a.json:
+            print(json.dumps(s, indent=1, ensure_ascii=False))
+            return 0
+        print(DV.summary_line(s))
+        print(f"Counting from {s['reinvest_from']}; reinvested so far \u20a6{s['reinvested_ngn']:,.0f}.")
+        for r in s["new"]:
+            tag = "confirmed" if r["confirmed"] else ("declared, pays " + r["paid_date"] if r["pending"] else "estimate")
+            print(f"  {r['ticker']:<11} ex {r['ex_date']}  {r['units']:,} x \u20a6{r['per_share']:,.2f}  net \u20a6{r['net_ngn']:,.0f} ({tag})")
+        print(f"This year (net of tax): \u20a6{s['total_this_year']:,.0f}")
+        for b in s["by_ticker"]:
+            tr = f"  total return {b['total_return_pct']:+.1f}% (price {b['price_return_pct']:+.1f}%)" if "total_return_pct" in b else ""
+            print(f"  {b['ticker']:<11} {b['net_this_year']:>12,.0f} this year  {b['net_total']:>12,.0f} since bought{tr}")
+        if s["no_dividend"]:
+            print("Long term, no dividend in 3 years: " + ", ".join(
+                f"{x['ticker']} (last {x['last_exdiv_date'] or 'none on record'})" for x in s["no_dividend"]))
+        return 0
     if a.pcmd == "ideas":
         from . import ideas as I
         st = P.rules_status(a.data_dir)
@@ -231,6 +256,9 @@ def _portfolio(a, f) -> int:
     ba = [b for b in s.get("buy_alerts", []) if b["status"] != "waiting"]
     if ba:
         print("Buy levels:", "; ".join(b["text"] for b in ba))
+    if s.get("dividends"):
+        from .dividends import summary_line
+        print(summary_line(s["dividends"]))
     return 0
 
 

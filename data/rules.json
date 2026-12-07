@@ -77,5 +77,13 @@
  "buy_alerts": {
   "near_pct": 3
  },
- "webinar_rules_note": "Added 25 Nov 2026 (owner chose the first batch from the Sep-Nov Globfolio webinars): short-term 15% loss limit; gain needed to break even shown on every loss; horizon changes logged in horizon_log.json (flag: a losing trade switched to long term, or an investment up 50%+ switched to short term); buy-stop alerts from webinar_levels.json on closes only; unusual volume (2x the 20-day average and at least N10M traded) for held and watched stocks, with the side (up = buyers, down = sellers)."
+ "webinar_rules_note": "Added 25 Nov 2026 (owner chose the first batch from the Sep-Nov Globfolio webinars): short-term 15% loss limit; gain needed to break even shown on every loss; horizon changes logged in horizon_log.json (flag: a losing trade switched to long term, or an investment up 50%+ switched to short term); buy-stop alerts from webinar_levels.json on closes only; unusual volume (2x the 20-day average and at least N10M traded) for held and watched stocks, with the side (up = buyers, down = sellers).",
+ "dividends": {
+  "tax_pct": 10,
+  "threshold_ngn": 100000,
+  "no_dividend_years": 3,
+  "reinvest_from": "2026-12-07",
+  "candidates": 3
+ },
+ "dividends_note": "Owner's choice, 7 Dec 2026 (webinar item 8): dividends go to the bank; reinvest by hand once a quarter, or earlier once the cash waiting reaches threshold_ngn. Total return counts dividends net of tax_pct withholding tax. Long-term holdings with no dividend in no_dividend_years are flagged. A long-term holding on warning with earnings rising is an 'add-on zone' (a place to reinvest), not a warning. Record bank-alert amounts in dividends.json -> confirmed, and each reinvestment in dividends.json -> reinvested."
 }

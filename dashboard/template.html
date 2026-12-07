@@ -172,6 +172,14 @@ footer{color:var(--muted);font-size:.75rem;margin-top:18px}
     <div id="sell-ideas"></div>
     <div class="note">Exit = past the 20% loss limit or an earnings stop. Sell part = 15% (short term 10%) off a peak that was 20%+ above cost. Take profit = targets, cost recovery or size cap. Review = time stop only. Check volume, dividend dates and live vs official before acting. Information only, not advice.</div>
   </div>
+  <div class="card" id="div-card">
+    <h2>Dividends to reinvest</h2>
+    <div class="sub" id="div-sub"></div>
+    <div class="tiles" id="div-tiles" style="margin-top:8px"></div>
+    <h3>Best long-term adds</h3><div id="div-cands"></div>
+    <h3>Received this year (net of 10% tax)</h3><div class="tbl"><table id="div-by"></table></div>
+    <div class="note" id="div-note"></div>
+  </div>
   <div class="card linkcard" id="plan-link" role="button" tabindex="0">
     <div><h2 style="margin:0">₦2.2M plan</h2><div class="sub" id="plan-link-sub"></div></div><div aria-hidden="true">›</div>
   </div>
@@ -657,8 +665,32 @@ function ideasTab() {
       el("ul", {}, ...x.reasons.slice(0, 2).map((r) => el("li", { text: r }))),
       x.reasons.length > 2 ? el("details", {}, el("summary", { class: "sub", text: `${x.reasons.length - 2} more` }), el("ul", {}, ...x.reasons.slice(2).map((r) => el("li", { text: r })))) : null));
   }
+  divCard();
   const ps = DATA.plan_status || {};
   $("#plan-link-sub").textContent = ps.error ? "Plan check failed at build" : `${N(ps.spent)} of ${N(ps.planned)} bought · now ${N(ps.value)} (${pct(ps.pl_pct)}) · ${N(ps.unspent)} not used`;
+}
+function divCard() {
+  const D = DATA.dividends, card = $("#div-card");
+  if (!D) { card.hidden = true; return; }
+  if (D.error) { card.innerHTML = ""; card.append(errBox(D, "Dividends")); return; }
+  $("#div-sub").textContent = D.due ? `Reinvest now: ${D.due_reason}.` : `Reinvest by hand at ${N(D.threshold_ngn)} waiting or at the quarter end, whichever comes first.`;
+  const t = $("#div-tiles"); t.innerHTML = "";
+  t.append(tile("Waiting", N(D.waiting_ngn), D.due ? "reinvest now" : `paid since ${D.reinvest_from}`, D.due ? "up" : ""),
+    tile("Declared, not paid", N(D.pending_ngn)), tile("Reinvested", N(D.reinvested_ngn)), tile("This year", N(D.total_this_year), "all holdings, net"));
+  const c = $("#div-cands"); c.innerHTML = "";
+  if (!D.candidates.length) c.append(el("div", { class: "sub", text: "None right now (long term, earnings rising, a dividend in the last year, under the size cap, not red)." }));
+  for (const x of D.candidates) c.append(el("div", { class: "line" },
+    el("span", { class: "tk", text: x.ticker, onclick: () => hist[x.ticker] && openStock(x.ticker) }),
+    ` ${x.yield_pct.toFixed(1)}% yield · ₦${P2(x.price)} · `, el("span", { class: cls(x.gain_pct), text: pct(x.gain_pct) }),
+    ` · ${(x.weight_pct || 0).toFixed(1)}% of portfolio `, x.add_on_zone ? el("span", { class: "pill p-green", text: "Add-on zone" }) : ""));
+  table($("#div-by"), [
+    { h: "Stock", l: 1, v: (r) => r.ticker, f: (r) => r.ticker },
+    { h: "This year", v: (r) => r.net_this_year, f: (r) => N(r.net_this_year) },
+    { h: "Total return", v: (r) => r.total_return_pct, f: (r) => r.total_return_pct == null ? null : pct(r.total_return_pct), c: (r) => cls(r.total_return_pct) },
+    { h: "Price only", v: (r) => r.price_return_pct, f: (r) => r.price_return_pct == null ? null : pct(r.price_return_pct), c: (r) => cls(r.price_return_pct) },
+  ], D.by_ticker, { sort: 1 });
+  const nd = D.no_dividend.map((x) => `${x.ticker} (${x.last_exdiv_date || "none on record"})`).join(", ");
+  $("#div-note").textContent = "Estimates: dividend per share × units held before the ex-date, less 10% tax. Confirm real amounts from bank alerts (data/dividends.json → confirmed) and record each reinvestment (→ reinvested). Add-on zone = long term, on warning below cost, earnings still rising." + (nd ? ` Long term with no dividend in 3 years: ${nd}.` : "");
 }
 $("#plan-link").addEventListener("click", () => { select("plan"); window.scrollTo(0, 0); });
 $("#plan-link").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select("plan"); } });

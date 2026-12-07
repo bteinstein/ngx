@@ -79,6 +79,7 @@ def build_data(data_dir="data") -> dict:
         "ideas": _ideas(data_dir, status, trades),
         "buy_list": {k: v for k, v in (_load(data_dir, "buy_list.json", {}) or {}).items() if k != "items"},
         "plan_status": _guard(lambda: _plan_status(data_dir)),
+        "dividends": _guard(lambda: _dividends(data_dir, date, status)) if date else None,
     }
 
 
@@ -87,6 +88,11 @@ def _guard(fn):
         return fn()
     except Exception as e:  # the page still shows everything else
         return {"error": f"{type(e).__name__}: {e}"}
+
+
+def _dividends(data_dir, date, status):
+    from .dividends import status as div_status
+    return div_status(data_dir, date, [s for s in status if s.get("ticker")])
 
 
 def _plan_status(data_dir):

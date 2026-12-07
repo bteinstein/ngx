@@ -115,6 +115,15 @@ Value ₦10,159,793 · cost ₦8,023,767 · gain ₦2,136,026 · day +₦67,569 
   and trades. When something on the list is bought, set its item `status` to `done`. The ₦2.2M plan is a sub-page of
   Ideas; each plan line counts only the transaction ids in its `buys`. Trade lots (`trade` in holdings) are kept out of
   the sell rules' average cost (they have their own rules).
+- **Dividends reinvested by hand (7 Dec 2026, webinar item 8; `dividends.py`, `ngxprices portfolio dividends`, Ideas tab):**
+  dividends keep going to the bank (registrar e-dividend mandate; NGX brokers don't auto-reinvest). Reinvest by hand once a
+  quarter, or earlier once ₦100K is waiting. Waiting = net dividends (10% tax) with ex-date from 7 Dec 2026, paid, less
+  `data/dividends.json` → `reinvested`; record bank-alert amounts in `confirmed`. Estimates come from `corporate_actions.json`
+  dividends (record every new one) × units held before the ex-date; NGX's last ex-date per stock is kept in
+  `dividend_meta.json`. Shows total return (price + dividends), flags long-term holdings with no dividend in 3 years, and
+  ranks the best long-term adds (earnings rising, dividend in the last year, not red, under the size cap). A long-term
+  holding on warning (−10% to the loss limit) with earnings still rising is an "add-on zone": no warning, kept out of the
+  "long in loss" decision group. Settings: `rules.json` → `dividends`.
 - Every refresh checks all holdings and regenerates `data/watchlist.json` (the dashboard's list).
   The old 2-week-low triggers (to 17 Nov) were replaced the same day; the six old losers are included.
 - Goal: serious capital appreciation; loss tolerance 20%. Check volume, dividend dates and live vs
