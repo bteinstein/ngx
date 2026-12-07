@@ -58,6 +58,12 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 .bars .row{display:grid;grid-template-columns:minmax(90px,30%) 1fr auto;gap:8px;align-items:center;margin:5px 0;font-size:.85rem}
 .bars .track{background:var(--soft);border-radius:4px;height:12px;overflow:hidden}
 .bars .fill{background:var(--bar);height:100%}
+.pl-sum{grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 8px}.pl-sum .tile{padding:6px 10px}.pl-sum .tile .v{font-size:1rem;white-space:nowrap}
+.div .row{display:grid;grid-template-columns:minmax(78px,22%) 1fr 116px;gap:8px;align-items:center;margin:4px 0;font-size:.82rem;cursor:pointer}
+.div .row:hover{background:var(--soft)}
+.div .track{position:relative;height:12px}.div .track::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--muted)}
+.div .neg,.div .pos{position:absolute;top:0;height:100%}.div .neg{right:50%;background:var(--down);border-radius:4px 0 0 4px}.div .pos{left:50%;background:var(--up);border-radius:0 4px 4px 0}
+.div .r{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .chart{position:relative;width:100%}
 .chart svg{display:block;width:100%;overflow:visible}
 .chart .ax{fill:var(--muted);font-size:10px}
@@ -107,7 +113,10 @@ footer{color:var(--muted);font-size:.75rem;margin-top:18px}
 
 <section id="overview">
   <div class="tiles" id="kpis"></div>
-  <div class="card"><h2>Portfolio value</h2><div class="chart" id="value-chart"></div><div class="note" id="value-note"></div></div>
+  <div class="card"><h2>Value and profit or loss</h2>
+    <div class="filters" id="pl-tabs" role="tablist" aria-label="Chart"></div>
+    <div class="tiles pl-sum" id="pl-sum"></div>
+    <div class="chart" id="value-chart"></div><div class="note" id="value-note"></div></div>
   <div class="card"><h2>Value by sector</h2><div class="bars" id="sectors"></div></div>
   <div class="card"><h2>Largest holdings</h2><div class="bars" id="top"></div></div>
 </section>
@@ -404,13 +413,75 @@ function overview() {
     tile("Day", day ? Ns(day.day_pl) : "—", day && day.day_pl_pct != null ? pct(day.day_pl_pct * 100, 2) : "", day ? cls(day.day_pl) : ""),
     tile("Gain", Ns(total - totalCost), pct((total / totalCost - 1) * 100), cls(total - totalCost)),
     tile("Cost", N(totalCost), "fees included"));
-  const pts = daily.filter((r) => r.value != null).map((r) => ({ d: r.date, y: r.value, r }));
-  lineChart($("#value-chart"), pts, { label: "Portfolio value by day", tip: (p) => `${sdate(p.d)}: ${N(p.y)} (${p.r.day_pl == null ? "baseline" : Ns(p.r.day_pl)})`,
-    refs: [{ y: lastDay ? lastDay.cost : totalCost, label: "cost", color: "var(--muted)" }] });
-  $("#value-note").textContent = "From the daily log (9 Oct is the baseline). Dividends are not counted in the value.";
+  plChart();
   const sec = {}; positions.forEach((p) => sec[p.sector] = (sec[p.sector] || 0) + p.value);
   bars($("#sectors"), Object.entries(sec).sort((a, b) => b[1] - a[1]).map(([s, v]) => ({ label: s, v, right: `${N(v)} · ${(v / total * 100).toFixed(1)}%` })));
   bars($("#top"), positions.slice(0, 10).map((p) => ({ label: p.ticker, v: p.value, title: p.name, right: `${N(p.value)} · ${(p.value / total * 100).toFixed(1)}% · ${pct((p.value / p.cost - 1) * 100)}` })));
+}
+
+// ---------- value and profit/loss tabs ----------
+let plTab = "daily";
+try { plTab = localStorage.getItem("plTab") || plTab; } catch (e) {}
+const PL_TABS = [["daily", "Daily P/L"], ["weekly", "Weekly P/L"], ["gain", "Total gain"], ["stocks", "By stock"], ["value", "Value"]];
+function weekKey(d) { const t = new Date(d + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7)); return t.toISOString().slice(0, 10); }
+const KS = (v) => v == null || isNaN(v) ? "—" : (v < 0 ? "−₦" : v > 0 ? "+₦" : "₦") + K(Math.abs(v));
+function plChart() {
+  const tabs = $("#pl-tabs"); tabs.innerHTML = "";
+  PL_TABS.forEach(([id, label]) => tabs.append(el("button", { text: label, role: "tab", "aria-pressed": String(id === plTab),
+    onclick: () => { plTab = id; try { localStorage.setItem("plTab", id); } catch (e) {} plChart(); } })));
+  const host = $("#value-chart"), note = $("#value-note"), sum = $("#pl-sum");
+  const days = daily.filter((r) => r.day_pl != null);
+  const sumTiles = (a, b, c) => { sum.innerHTML = ""; sum.append(a, b, c); };
+  host.className = "chart"; sum.style.display = "";
+  if (plTab === "daily") {
+    const up = days.filter((r) => r.day_pl > 0), dn = days.filter((r) => r.day_pl < 0);
+    const best = days.reduce((a, r) => !a || r.day_pl > a.day_pl ? r : a, null), worst = days.reduce((a, r) => !a || r.day_pl < a.day_pl ? r : a, null);
+    sumTiles(tile("Up days", `${up.length} of ${days.length}`, KS(up.reduce((s, r) => s + r.day_pl, 0)), "up"),
+      tile("Down days", String(dn.length), KS(dn.reduce((s, r) => s + r.day_pl, 0)), "down"),
+      tile("Best / worst", best ? KS(best.day_pl) : "—", worst ? `${sdate(best.date)}; worst ${KS(worst.day_pl)} ${sdate(worst.date)}` : ""));
+    barChart(host, days.map((r) => ({ d: r.date, y: r.day_pl, r })), { height: 200, label: "Profit or loss by day",
+      tip: (p) => `${sdate(p.d)}: ${Ns(p.y)} (${pct((p.r.day_pl_pct || 0) * 100, 2)})` });
+    note.textContent = "Each bar is one trading day's change in value, net of any buys that day. Green up, red down.";
+  } else if (plTab === "weekly") {
+    const wk = {}; days.forEach((r) => { const k = weekKey(r.date); (wk[k] = wk[k] || { d: k, y: 0, n: 0, start: null }); wk[k].y += r.day_pl; wk[k].n++; });
+    const prev = {}; let last = daily[0];
+    daily.forEach((r) => { const k = weekKey(r.date); if (!(k in prev)) prev[k] = last; last = r; });
+    const pts = Object.values(wk).sort((a, b) => a.d < b.d ? -1 : 1).map((w) => ({ ...w, base: prev[w.d] && prev[w.d].value }));
+    const up = pts.filter((p) => p.y > 0).length;
+    sumTiles(tile("Weeks up", `${up} of ${pts.length}`, "", "up"), tile("This week", pts.length ? KS(pts[pts.length - 1].y) : "—",
+      pts.length && pts[pts.length - 1].base ? pct(pts[pts.length - 1].y / pts[pts.length - 1].base * 100, 2) : "", pts.length ? cls(pts[pts.length - 1].y) : ""),
+      tile("Since 9 Oct", KS(pts.reduce((s, p) => s + p.y, 0)), "all days added", cls(pts.reduce((s, p) => s + p.y, 0))));
+    barChart(host, pts, { height: 200, label: "Profit or loss by week",
+      tip: (p) => `Week of ${sdate(p.d)}: ${Ns(p.y)}${p.base ? " (" + pct(p.y / p.base * 100, 2) + ")" : ""} · ${p.n} day${p.n > 1 ? "s" : ""}` });
+    note.textContent = "Daily profit or loss added up by week (Monday to Friday). The latest week may be part-way through.";
+  } else if (plTab === "gain") {
+    const pts = daily.filter((r) => r.gain != null).map((r) => ({ d: r.date, y: r.gain, r }));
+    const g0 = pts[0], g1 = pts[pts.length - 1], hi = pts.reduce((a, p) => !a || p.y > a.y ? p : a, null);
+    sumTiles(tile("Gain now", g1 ? KS(g1.y) : "—", g1 && g1.r.cost ? pct(g1.y / g1.r.cost * 100) + " on cost" : "", g1 ? cls(g1.y) : ""),
+      tile("Since 9 Oct", g0 && g1 ? KS(g1.y - g0.y) : "—", "change in gain", g0 && g1 ? cls(g1.y - g0.y) : ""),
+      tile("Highest", hi ? KS(hi.y) : "—", hi ? sdate(hi.d) : ""));
+    lineChart(host, pts, { height: 220, label: "Total gain (value minus cost) by day", tip: (p) => `${sdate(p.d)}: gain ${Ns(p.y)} · ${pct(p.y / p.r.cost * 100)} on cost`,
+      refs: [{ y: 0, label: "break-even", color: "var(--muted)" }] });
+    note.textContent = "Unrealised gain: value minus what you paid (fees included). New buys add to cost, not to gain. Dividends are not counted.";
+  } else if (plTab === "stocks") {
+    sum.style.display = "none"; host.innerHTML = ""; host.className = "bars div";
+    const rows = positions.map((p) => ({ ...p, g: p.value - p.cost })).sort((a, b) => b.g - a.g);
+    const max = Math.max(...rows.map((r) => Math.abs(r.g)), 1);
+    for (const r of rows) {
+      const w = (Math.abs(r.g) / max * 50).toFixed(1) + "%";
+      host.append(el("div", { class: "row", title: `${r.name}: ${Ns(r.g)} (${pct((r.value / r.cost - 1) * 100)}) on ${N(r.cost)} cost`, onclick: () => openStock(r.ticker) },
+        el("div", { class: "l", text: r.ticker }), el("div", { class: "track" }, el("div", { class: r.g < 0 ? "neg" : "pos", style: `width:${w}` })),
+        el("div", { class: "r " + cls(r.g), text: `${KS(r.g)} · ${pct((r.value / r.cost - 1) * 100)}` })));
+    }
+    const gw = rows.filter((r) => r.g > 0).length;
+    note.textContent = `${gw} of ${rows.length} stocks in profit. Profit or loss on cost (fees included), all accounts combined. Tap a stock to open it.`;
+  } else {
+    const pts = daily.filter((r) => r.value != null).map((r) => ({ d: r.date, y: r.value, r }));
+    sum.style.display = "none";
+    lineChart(host, pts, { label: "Portfolio value by day", tip: (p) => `${sdate(p.d)}: ${N(p.y)} (${p.r.day_pl == null ? "baseline" : Ns(p.r.day_pl)})`,
+      refs: [{ y: lastDay ? lastDay.cost : totalCost, label: "cost", color: "var(--muted)" }] });
+    note.textContent = "From the daily log (9 Oct is the baseline). The grey line is what you paid. Dividends are not counted in the value.";
+  }
 }
 
 // ---------- sell rules ----------
