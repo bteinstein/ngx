@@ -154,3 +154,6 @@ Cash ₦200K: keep, or buy Wema above ₦32 or NGX Group. Aradel is NOT held in 
 - Heavy volume (1 Dec 2026, owner): always report direction and price impact (`volume_line` in `portfolio.py`: move, avg traded price, label, ₦ on his holding, 5-day follow-through; holdings + plan stocks).
 - Keep answers short; he reads on a phone. Give information, not financial advice; the decision is his.
 - Commit data changes with a clear message (e.g. "Add 16 Nov closes").
+- **Branch names (owner, 4 Dec 2026):** `nightly/YYYY-MM-DD` (nightly data, only if it can't go straight to main),
+  `data/backfill-YYYY-MM-DD` (missed days), `feat/<short-name>`, `fix/<short-name>`, `docs/<short-name>`. Use these for
+  every branch you push, even when the session was given a `claude/<random>` branch. The nightly task commits to main.
