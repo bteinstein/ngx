@@ -226,7 +226,10 @@ def upsert_day(day: dict, data_dir="data") -> dict:
                    buy_alerts=buy_alerts(data_dir, date, px),
                    prices_file=str(prices_path), missing_unheld=missing)
     from .trades import trade_status
+    from . import dividends
     summary["trades"] = trade_status(data_dir, date, px)
+    dividends.save_meta(data_dir, rows, date, tickers)
+    summary["dividends"] = dividends.status(data_dir, date, summary["watchlist"]) if load_rules(data_dir) else None
     if existing is None or existing.get("auto_note"):
         entry["note"] = _auto_note(summary, cash_in)
         entry["auto_note"] = True
@@ -434,13 +437,15 @@ def rules_status(data_dir, date: str | None = None, prices: dict | None = None, 
             else:
                 status = "ok"
         exits = horizon_signals(horizon, eps, pk_date, date, hz_rules)
+        # webinar lesson (item 8): a long-term holding on warning while earnings still rise is a place to add
+        add_on = horizon == "long" and status == "warn" and bool(eps["pairs"]) and not eps["latest_fell"]
         out.append(dict(ticker=t, rule=rule, trigger=trig, close=close, breach=status in ("loser", "trail") or bool(exits),
                         status=status, gap_pct=round((px / trig - 1) * 100, 2) if px is not None else None,
                         avg_cost=round(avg, 2), gain_pct=round((px / avg - 1) * 100, 2) if px is not None else None,
                         breakeven_gain_pct=breakeven_gain(px, avg), loss_limit_pct=lim["loss_limit_pct"],
                         warn_pct=lim["warn_pct"], loss_limit_note=lim["note"],
                         real_price=px, price_note=liq.get("price_note"), max_units_day=liq.get("max_units_day"),
-                        horizon=horizon, exit_signals=exits, ttm_eps=eps["ttm_eps"],
+                        horizon=horizon, exit_signals=exits, ttm_eps=eps["ttm_eps"], add_on_zone=add_on,
                         pe=round(px / eps["ttm_eps"], 1) if px and eps["ttm_eps"] and eps["ttm_eps"] > 0 else None,
                         loss_level=loss_lvl, warn_level=warn_lvl, trail_level=trail_lvl, peak=pk, peak_date=pk_date,
                         peak_gain_pct=round((pk / avg - 1) * 100, 2) if pk else None,
@@ -738,7 +743,9 @@ def early_warning(r: dict, hist: list[dict], rules: dict, date: str) -> dict:
     """
     ew = {**EW_DEFAULTS, **rules.get("early_warning", {})}
     tol, gen = [], []
-    if r["status"] == "warn":
+    if r.get("add_on_zone"):
+        gen.append(f"add-on zone: {r['gain_pct']:+.0f}% on cost with earnings rising (a place to reinvest dividends)")
+    elif r["status"] == "warn":
         tol.append(f"{r['gain_pct']:+.0f}% on cost (warning at -{r.get('warn_pct', rules['warn_pct'])}%)")
     if r["trail_level"] and r["off_peak_pct"] is not None and r["off_peak_pct"] <= -ew["watch_off_peak_pct"]:
         tol.append(f"{r['off_peak_pct']:.0f}% from peak")
@@ -901,7 +908,7 @@ def decision_groups(rows: list[dict], data_dir=None) -> list[dict]:
             g = "winners_earnings_fell"
         elif hz == "short" and (st == "trail" or ex):
             g = "off_peak"
-        elif st in ("loser", "warn") or (hz is None and st == "trail"):
+        elif st == "loser" or (st == "warn" and not r.get("add_on_zone")) or (hz is None and st == "trail"):
             g = "long_in_loss"
         elif any(x["kind"] == "recover_cost" for x in tp):
             g = "long_recover_cost"
