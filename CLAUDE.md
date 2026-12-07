@@ -102,7 +102,7 @@ Value ₦10,159,793 · cost ₦8,023,767 · gain ₦2,136,026 · day +₦67,569 
   15% once the thesis check fails); every loss shows the gain needed to break even; horizon changes are logged in
   `data/horizon_log.json` on each refresh (flag: losing trade switched to long, or an investment up 50%+ switched to
   short); buy-stop alerts from `webinar_levels.json` on closes only (`buy_alerts`); unusual volume = 2× 20-day average
-  with ₦10M+ traded, held and watched stocks, side up = buyers / down = sellers. Still open: items 3, 5, 8–12 in the doc.
+  with ₦10M+ traded, held and watched stocks, side up = buyers / down = sellers. Items 3, 5, 8–12 chosen 7 Dec (below).
 - **Short-term trades (27 Nov; `data/trades.json`, code `trades.py`, `ngxprices portfolio trades`):** owner plans
   ₦200K Zenith + ₦200K GTCO, ₦100K reserve (use only on a 5%+ dip below entry). Profit is net of ~2% fees each way and
   includes dividends received (after 10% tax). Take profit 1 at +10% net: sell half; take profit 2 at +20% net: sell
@@ -124,6 +124,19 @@ Value ₦10,159,793 · cost ₦8,023,767 · gain ₦2,136,026 · day +₦67,569 
   ranks the best long-term adds (earnings rising, dividend in the last year, not red, under the size cap). A long-term
   holding on warning (−10% to the loss limit) with earnings still rising is an "add-on zone": no warning, kept out of the
   "long in loss" decision group. Settings: `rules.json` → `dividends`.
+- **Portfolio checks (7 Dec 2026, webinar items 3, 5, 9–12; `checks.py`, `ngxprices portfolio checks`, Sell rules tab):**
+  losers cap: warning when >20% of holdings are 10%+ below cost or losers are >10% of the portfolio, with a hold / sell /
+  your-call card per loser from `company_results.json` (sell = a loss or EPS fell in the last 2 reports). Every lot bought from
+  1 Dec 2026 needs a `plan` in holdings.json (trade: `target_pct`, `stop_pct`; investment: `reason`); until then the refresh
+  shows NO PLAN and the defaults apply (trade +30% sell half, 15% stop, 8-week review; investment 20% limit while EPS rises);
+  ask the owner for a plan with every new contract note. EPS growth is labelled speeding up / slowing (`eps_view`); a long-term
+  holding slowing 3 reports in a row gets an early-warning note. Year-end swap list every Oct–Dec (all NGX stocks down 30%+ since
+  31 Dec, ₦10M+/day, above the 20-day average, higher low; check the latest results by hand for any that pass). Sector view with a
+  warning above 25% in banks (dividend adds into banks that would cross it are marked). A holding down over 20 trading days while
+  the market rose gets a "weak vs the market" sign; the market index is rebuilt from NGX market caps in `data/market_tape.json`
+  (every NGX stock, last 45 days, written each refresh). `year_end_closes.json` holds last year's closes (fetched once a year).
+  7 Dec back-fill: Q1/H1 2025–26 and FY 2024 EPS for most long holdings (from NGX filings; Sterling ×10 for its reconstruction,
+  Wema annualised). SEPLAT (USD), PRESCO (bonus) and UPDCREIT were not back-filled.
 - Every refresh checks all holdings and regenerates `data/watchlist.json` (the dashboard's list).
   The old 2-week-low triggers (to 17 Nov) were replaced the same day; the six old losers are included.
 - Goal: serious capital appreciation; loss tolerance 20%. Check volume, dividend dates and live vs

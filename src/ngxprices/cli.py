@@ -49,6 +49,9 @@ def main(argv=None) -> int:
     q = psub.add_parser("dividends", help="dividends received, cash waiting to reinvest, and the best long-term adds")
     q.add_argument("--json", action="store_true")
     q.add_argument("--data-dir", default="data")
+    q = psub.add_parser("checks", help="portfolio checks: losers cap with hold/sell cards, buys with no plan, sectors, year-end swap list")
+    q.add_argument("--json", action="store_true")
+    q.add_argument("--data-dir", default="data")
     q = psub.add_parser("stage", help="copy the dashboard's three data files into a folder, with dated names")
     q.add_argument("--data-dir", default="data")
     q.add_argument("--out", required=True)
@@ -152,6 +155,44 @@ def _portfolio(a, f) -> int:
         ba = [b for b in P.buy_alerts(a.data_dir) if b["status"] != "waiting"]
         if ba:
             print("\nBuy levels (closes): " + "; ".join(b["text"] for b in ba))
+        return 0
+    if a.pcmd == "checks":
+        from . import checks as C
+        pf = P.latest_prices_file(a.data_dir)
+        date = pf.stem.split("_", 1)[1] if pf else dt.date.today().isoformat()
+        c = C.report(a.data_dir, date, P.rules_status(a.data_dir))
+        if a.json:
+            print(json.dumps(c, indent=1, ensure_ascii=False))
+            return 0
+        lc = c["losers_cap"]
+        if not lc.get("error"):
+            print(f"Losers ({lc['count']} of {lc['holdings']}, {lc['value_pct']:.1f}% of the portfolio): "
+                  + ("WARNING: " + "; ".join(lc["why"]) if lc["on"] else "within the cap"))
+            for x in lc["cards"]:
+                print(f"  {x['ticker']:<11} {x['verdict'].upper():<9} {x['gain_pct']:+.0f}% ({x['reason']})")
+                for e in x["earnings"]:
+                    print("              earnings: " + e)
+                extra = [f"P/E {x['pe']}" if x["pe"] else "P/E n/a", "dividend in the last year" if x["dividend_last_year"] else "no dividend in the last year"]
+                print("              " + "; ".join(extra + x["selling_pressure"]))
+        for p in c["plans"] if isinstance(c["plans"], list) else []:
+            print("NO PLAN: " + p["text"])
+        sv = c["sectors"]
+        if not sv.get("error"):
+            print(f"Sectors (banks {sv['bank_pct']:.1f}%, warning above {sv['bank_warn_pct']}%):")
+            for x in sv["sectors"]:
+                print(f"  {x['sector']:<28} {x['weight_pct']:>5.1f}%  {', '.join(x['tickers'])}")
+            if sv["warning"]:
+                print("WARNING: " + sv["warning"])
+        sw = c["swap"]
+        if sw and not sw.get("error"):
+            print("Year-end swap: " + sw["note"])
+            for x in sw["losers"]:
+                print(f"  {x['ticker']:<11}{'*' if x['held'] else ' '} {x['ytd_pct']:+.0f}%  ₦{x['avg_value_ngn'] / 1e6:,.1f}M/day"
+                      f"  {'above' if x['above_avg'] else 'below'} 20-day avg  higher low {'yes' if x['higher_low'] else 'no'}"
+                      + ("  PASSES: " + x["results"] if x["passes"] else ""))
+        for k in ("losers_cap", "sectors", "swap"):
+            if isinstance(c[k], dict) and c[k].get("error"):
+                print(f"{k} failed: {c[k]['error']}")
         return 0
     if a.pcmd == "dividends":
         from . import dividends as DV
@@ -259,6 +300,10 @@ def _portfolio(a, f) -> int:
     if s.get("dividends"):
         from .dividends import summary_line
         print(summary_line(s["dividends"]))
+    if s.get("checks"):
+        from .checks import lines
+        for x in lines(s["checks"]):
+            print(x)
     return 0
 
 

@@ -149,6 +149,8 @@ def buy_ideas(data_dir="data", status: list[dict] | None = None, prices: dict | 
             cautions.append(f"your holding is {s['light']} on your sell rules: {why} (avg cost ₦{s['avg_cost']:,.2f})")
         if s.get("price_note"):
             cautions.append("thin market: " + s["price_note"])
+        if not it.get("stop") and not it.get("targets") and not it.get("reason_to_hold"):
+            cautions.append("no exit plan yet: write a stop and target (trade) or a reason to hold (investment) before buying")
         out.append(dict(it, **r, price=px, chg_1d_pct=p.get("chg_1d_pct"), chg_7d_pct=p.get("chg_7d_pct"),
                         account_short=short.get(it.get("account"), it.get("account")), held=bool(s),
                         light=s.get("light"), avg_cost=s.get("avg_cost"), weight_pct=s.get("weight_pct"), pe=s.get("pe"),

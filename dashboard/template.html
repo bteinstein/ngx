@@ -120,6 +120,15 @@ footer{color:var(--muted);font-size:.75rem;margin-top:18px}
     <div class="tbl"><table id="rules-table"></table></div>
     <div class="note" id="rules-note"></div>
   </div>
+  <div class="card" id="chk-card">
+    <h2>Portfolio checks</h2>
+    <div class="sub" id="chk-sub"></div>
+    <h3>Losers: hold or sell</h3><div id="chk-losers"></div>
+    <div id="chk-plans"></div>
+    <h3>Sectors</h3><div class="bars" id="chk-sectors"></div><div class="note" id="chk-sector-note"></div>
+    <div id="chk-swap"></div>
+    <div class="note">Losers cap: warning when more than 20% of holdings are 10%+ below cost, or losers are over 10% of the portfolio. Hold = latest earnings up and no sharp fall; Sell = a loss, or earnings fell in the last 2 reports; Your call = mixed or no results. Weak vs the market and EPS growth slowing 3 reports in a row show as early-warning signs in the table above. Information only, not advice.</div>
+  </div>
   <div class="card">
     <h2>Short-term trades: buy and sell alerts</h2>
     <div class="tbl"><table id="trades-table"></table></div>
@@ -448,6 +457,48 @@ function rules() {
     "Since 25 Nov (webinar lessons): short-term loss limit 15% (long term 20% while EPS is not falling); 'To break even' is the rise needed to get back to cost; switching a losing trade to long term (or an investment up 50%+ to short term) is flagged. " +
     "Peaks are adjusted for dividends, bonuses and reconstructions. Check volume, dividend dates and live vs official before acting." + (live ? " Latest closes are from the live feed." : "");
   tradesCard();
+  checksCard();
+}
+
+const VERDICT = { hold: ["p-green", "Hold"], sell: ["p-red", "Sell"], "your call": ["p-watch", "Your call"] };
+function checksCard() {
+  const C = DATA.checks, card = $("#chk-card");
+  if (!C) { card.hidden = true; return; }
+  if (C.error) { card.innerHTML = ""; card.append(errBox(C, "Portfolio checks")); return; }
+  const lc = C.losers_cap || {}, sv = C.sectors || {}, sw = C.swap, plans = Array.isArray(C.plans) ? C.plans : [];
+  $("#chk-sub").textContent = lc.error ? "" : lc.on ? `Too many losers: ${lc.why.join("; ")}.` : `${lc.count} of ${lc.holdings} holdings are 10%+ below cost (${(lc.value_pct || 0).toFixed(1)}% of the portfolio): within the cap.`;
+  const L = $("#chk-losers"); L.innerHTML = "";
+  if (lc.error) L.append(errBox(lc, "Losers cap"));
+  if (!lc.error && !lc.cards.length) L.append(el("div", { class: "sub", text: "No holding past its loss limit." }));
+  for (const x of lc.cards || []) L.append(el("div", { class: "idea" },
+    el("div", { class: "top" }, el("span", { class: "tk", text: x.ticker, onclick: () => hist[x.ticker] && openStock(x.ticker) }), tag(VERDICT, x.verdict),
+      el("span", { class: "nm", text: x.horizon === "long" ? "Long term" : x.horizon === "short" ? "Short term" : "" }),
+      el("span", { class: "amt " + cls(x.gain_pct), text: pct(x.gain_pct, 0) })),
+    el("div", { class: "line sub", text: x.reason + (x.breakeven_gain_pct ? ` · needs +${x.breakeven_gain_pct.toFixed(0)}% to break even` : "") }),
+    el("ul", {}, ...x.earnings.map((e) => el("li", { text: "Earnings: " + e })),
+      el("li", { text: `${x.pe ? "P/E " + x.pe : "P/E n/a"} · ${x.dividend_last_year ? "dividend in the last year" : "no dividend in the last year"}` }),
+      ...x.selling_pressure.map((e) => el("li", { class: "warn", text: e })))));
+  const P = $("#chk-plans"); P.innerHTML = "";
+  if (plans.length) { P.append(el("h3", { text: "Buys with no plan" })); plans.forEach((p) => P.append(el("div", { class: "line sub warn", text: p.text }))); }
+  if (sv.error) $("#chk-sectors").append(errBox(sv, "Sectors"));
+  else {
+    bars($("#chk-sectors"), sv.sectors.map((x) => ({ label: x.sector, v: x.weight_pct, right: x.weight_pct.toFixed(1) + "%", title: x.tickers.join(", ") })));
+    $("#chk-sector-note").textContent = (sv.warning ? "WARNING: " + sv.warning + ". " : `Banks ${sv.bank_pct.toFixed(1)}% (warning above ${sv.bank_warn_pct}%). `) + "All lots, trade lots included.";
+  }
+  const S = $("#chk-swap"); S.innerHTML = "";
+  if (sw && sw.error) S.append(errBox(sw, "Year-end swap"));
+  else if (sw) {
+    S.append(el("h3", { text: "Year-end swap candidates (Oct–Dec)" }), el("div", { class: "sub", text: sw.note + " Tests: ₦10M+ a day, close above the 20-day average, a higher low; results checked by hand. * = you hold it." }));
+    const tb = el("table"); S.append(el("div", { class: "tbl" }, tb));
+    table(tb, [
+      { h: "Stock", l: 1, v: (r) => r.ticker, f: (r) => r.ticker + (r.held ? " *" : "") },
+      { h: "This year", v: (r) => r.ytd_pct, f: (r) => pct(r.ytd_pct, 0), c: (r) => cls(r.ytd_pct) },
+      { h: "₦/day", v: (r) => r.avg_value_ngn, f: (r) => (r.avg_value_ngn / 1e6).toFixed(1) + "M", c: (r) => r.liquid ? "" : "down" },
+      { h: "vs 20-day", v: (r) => +r.above_avg, f: (r) => r.above_avg ? "above" : "below", c: (r) => r.above_avg ? "up" : "down" },
+      { h: "Higher low", v: (r) => +r.higher_low, f: (r) => r.higher_low ? "yes" : "no", c: (r) => r.higher_low ? "up" : "down" },
+      { h: "Passes", l: 1, v: (r) => +r.passes, f: (r) => r.passes ? r.results : "—" },
+    ], sw.losers, { sort: 5 });
+  }
 }
 
 function tradesCard() {
