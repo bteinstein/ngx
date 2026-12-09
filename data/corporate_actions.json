@@ -77,6 +77,13 @@
   "source": "NGX official lists: previous close on the ex-date is the prior close minus this amount (checked 18 Nov 2026) (12 Oct close 131.00, 13 Oct prev close 130.00)"
  },
  {
+  "ticker": "INTBREW",
+  "ex_date": "2026-09-17",
+  "type": "dividend",
+  "amount": 0.5,
+  "source": "Return of capital (not a dividend): N0.50 per share (N84bn) from the share premium account, approved at the 49th AGM on 30 Jul 2026 after the capital reorganisation that cleared N191bn of losses. Qualification date 16 Sep, paid 23 Sep 2026 (Nairametrics 15 Sep 2026). Ex-date 17 Sep per investing.com and the -N0.65 move on 17 Sep; NGX official lists did not adjust prev_close. Recorded as type dividend so prices before the ex-date are adjusted. Added 9 Dec 2026."
+ },
+ {
   "ticker": "JBERGER",
   "ex_date": "2026-06-01",
   "type": "dividend",

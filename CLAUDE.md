@@ -145,7 +145,7 @@ Value ₦10,159,793 · cost ₦8,023,767 · gain ₦2,136,026 · day +₦67,569 
   OANDO, AFRIPRUD, TRANSCORP (−30% to −46%); sell-part review ELLAHLAKES, PZ, BUACEMENT, OKOMUOIL, FIRSTHOLDCO,
   CUSTODIAN, PRESCO, DANGSUGAR, UPDCREIT, UBA, NB, CWG, MANSARD, GTCO, FCMB, BUAFOODS, ACCESSCORP, VFDGROUP,
   STERLINGNG; amber UCAP, LINKASSURE, ZENITHBANK (−14.1% from its dividend-adjusted peak), DANGCEM (limit-down
-  −9.99% on 17 Nov, no dividend). INTBREW: capital reorganisation proposed.
+  −9.99% on 17 Nov, no dividend). INTBREW: capital reorganisation done (approved 30 Jul 2026); ₦0.50/share return of capital, ex 17 Sep, paid 23 Sep (in `corporate_actions.json`).
 
 ## ₦2.2M plan (from 12 Oct 2026)
 Buy now: Seplat ₦500K, Dangote Cement ₦400K, Zenith ₦200K, MTN ₦200K.

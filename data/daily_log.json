@@ -490,14 +490,14 @@
  },
  {
   "date": "2026-12-09",
-  "value": 10311281.5,
+  "value": 10309414.0,
   "cost": 8520500.19,
-  "gain": 1790781.31,
+  "gain": 1788913.81,
   "cash_in": 0.0,
   "holdings": 39,
-  "day_pl": -42364.0,
-  "day_pl_pct": -0.004091698909335847,
-  "note": "No trades. Prices: NGX live feed, 9 Dec at 14:57 WAT (final prices after the 14:30 close; volume provisional until NGX publishes its official files). Up: CWG (+\u20a617.0K), ZENITHBANK (+\u20a65.3K), UCAP (+\u20a6988), STERLINGNG (+\u20a6125). Down: MTNN (-\u20a630.3K), MANSARD (-\u20a67.1K), UBA (-\u20a62.7K), FIDELITYBK (-\u20a62.5K), OANDO (-\u20a61.6K). Rules: past the loss limit: SUNUASSUR (-50% on cost), INTBREW (-47% on cost), LASACO (-42% on cost), TRANSCORP (-34% on cost), AFRIPRUD (-31% on cost), OANDO (-18% on cost); sell-part review: ELLAHLAKES (-59% from peak), OKOMUOIL (-47% from peak), PZ (-41% from peak), UBA (-33% from peak), DANGSUGAR (-33% from peak), GTCO (-27% from peak), ACCESSCORP (-24% from peak), CWG (-21% from peak), JBERGER (-19% from peak), FIDELITYBK (-16% from peak), NNFM (-15% from peak), STERLINGNG (-18% from peak); take profit: ELLAHLAKES, OKOMUOIL, PZ, GTCO, JBERGER, NNFM, STANBIC, DANGCEM, UPDCREIT, NGXGROUP, FIRSTHOLDCO, PRESCO.",
+  "day_pl": -44231.5,
+  "day_pl_pct": -0.004272070161181392,
+  "note": "No trades. Prices: NGX live feed, 9 Dec at 15:25 WAT (final prices after the 14:30 close; volume provisional until NGX publishes its official files). Up: CWG (+\u20a617.0K), ZENITHBANK (+\u20a65.3K), STERLINGNG (+\u20a6125). Down: MTNN (-\u20a630.3K), MANSARD (-\u20a67.1K), UBA (-\u20a62.8K), FIDELITYBK (-\u20a62.5K), TRANSCORP (-\u20a61.7K). Rules: past the loss limit: SUNUASSUR (-50% on cost), INTBREW (-47% on cost), LASACO (-42% on cost), TRANSCORP (-34% on cost), AFRIPRUD (-31% on cost), OANDO (-18% on cost); sell-part review: ELLAHLAKES (-59% from peak), OKOMUOIL (-47% from peak), PZ (-41% from peak), UBA (-33% from peak), DANGSUGAR (-33% from peak), GTCO (-27% from peak), ACCESSCORP (-24% from peak), CWG (-21% from peak), JBERGER (-19% from peak), FIDELITYBK (-16% from peak), NNFM (-15% from peak), STERLINGNG (-18% from peak); early warning (amber): UCAP; take profit: ELLAHLAKES, OKOMUOIL, PZ, GTCO, JBERGER, NNFM, STANBIC, DANGCEM, UPDCREIT, NGXGROUP, FIRSTHOLDCO, PRESCO.",
   "auto_note": true
  }
 ]
