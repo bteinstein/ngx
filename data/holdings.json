@@ -597,6 +597,12 @@
   "bought_from": "2026-12-02",
   "horizon": "long",
   "horizon_note": "2026-12-02 extra ₦500K plan; same term as existing MTNN",
-  "note": "Bought 2 Dec 2026 @ ₦794.50, total ₦80,911.68 incl. fees. Owner's Meristem order screenshots, 2 Dec 2026 (executed, filled); contract note numbers not yet seen."
+  "note": "Bought 2 Dec 2026 @ ₦794.50, total ₦80,911.68 incl. fees. Owner's Meristem order screenshots, 2 Dec 2026 (executed, filled); contract note numbers not yet seen.",
+  "plan": {
+   "kind": "invest",
+   "reason": "Long term (owner, 7 Dec 2026); default 20% loss limit while earnings rise",
+   "loss_limit_pct": 20,
+   "set": "2026-12-07"
+  }
  }
 ]

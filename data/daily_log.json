@@ -437,7 +437,7 @@
   "holdings": 39,
   "day_pl": -116568.73,
   "day_pl_pct": -0.011685799853670778,
-  "note": "New money \u20a6496.7K (contract notes). Prices: NGX official (Daily Official List / price list), via ngxprices. Up: ZENITHBANK (+\u20a65.9K), OANDO (+\u20a63.3K), MANSARD (+\u20a62.2K), LASACO (+\u20a6600), UCAP (+\u20a6395). Down: DANGSUGAR (-\u20a678.3K), NGXGROUP (-\u20a616.2K), SUNUASSUR (-\u20a68.6K), UBA (-\u20a62.6K), ELLAHLAKES (-\u20a62.5K). Rules: past the loss limit: SUNUASSUR (-51% on cost), INTBREW (-44% on cost), LASACO (-35% on cost), TRANSCORP (-34% on cost), AFRIPRUD (-32% on cost); sell-part review: ELLAHLAKES (-59% from peak), PZ (-41% from peak), OKOMUOIL (-41% from peak), DANGSUGAR (-34% from peak), UBA (-31% from peak), CWG (-28% from peak), GTCO (-26% from peak), ACCESSCORP (-23% from peak), JBERGER (-19% from peak), FIDELITYBK (-17% from peak), NNFM (-15% from peak); early warning (amber): CADBURY; take profit: ELLAHLAKES, PZ, OKOMUOIL, JBERGER, NNFM, DANGCEM, UPDCREIT, FIRSTHOLDCO, PRESCO, STANBIC, NGXGROUP.",
+  "note": "New money \u20a6496.7K (contract notes). Prices: NGX official (Daily Official List / price list), via ngxprices. Up: ZENITHBANK (+\u20a65.9K), OANDO (+\u20a63.3K), MANSARD (+\u20a62.2K), LASACO (+\u20a6600), UCAP (+\u20a6395). Down: DANGSUGAR (-\u20a678.3K), NGXGROUP (-\u20a616.2K), SUNUASSUR (-\u20a68.6K), UBA (-\u20a62.6K), ELLAHLAKES (-\u20a62.5K). Rules: past the loss limit: SUNUASSUR (-51% on cost), INTBREW (-44% on cost), LASACO (-35% on cost), TRANSCORP (-34% on cost), AFRIPRUD (-32% on cost); sell-part review: ELLAHLAKES (-59% from peak), PZ (-41% from peak), OKOMUOIL (-41% from peak), DANGSUGAR (-34% from peak), UBA (-31% from peak), CWG (-28% from peak), GTCO (-26% from peak), ACCESSCORP (-23% from peak), JBERGER (-19% from peak), FIDELITYBK (-17% from peak), NNFM (-15% from peak); early warning (amber): CADBURY; take profit: ELLAHLAKES, PZ, OKOMUOIL, GTCO, JBERGER, NNFM, DANGCEM, UPDCREIT, FIRSTHOLDCO, PRESCO, STANBIC, NGXGROUP.",
   "auto_note": true
  },
  {
@@ -449,7 +449,7 @@
   "holdings": 39,
   "day_pl": 73485.55,
   "day_pl_pct": 0.007096343740667771,
-  "note": "No trades. Prices: NGX official (Daily Official List / price list), via ngxprices. Up: DANGSUGAR (+\u20a665.8K), ELLAHLAKES (+\u20a65.5K), FIDELITYBK (+\u20a63.6K), CWG (+\u20a63.0K), FIRSTHOLDCO (+\u20a62.2K). Down: ACCESSCORP (-\u20a63.6K), GTCO (-\u20a62.0K), INTBREW (-\u20a61.3K), STERLINGNG (-\u20a61.2K), CADBURY (-\u20a6800). Rules: past the loss limit: SUNUASSUR (-51% on cost), INTBREW (-44% on cost), LASACO (-37% on cost), TRANSCORP (-33% on cost), AFRIPRUD (-32% on cost); sell-part review: ELLAHLAKES (-56% from peak), PZ (-41% from peak), OKOMUOIL (-41% from peak), UBA (-31% from peak), DANGSUGAR (-29% from peak), CWG (-27% from peak), GTCO (-27% from peak), ACCESSCORP (-24% from peak), JBERGER (-19% from peak), NNFM (-15% from peak), FIDELITYBK (-12% from peak); early warning (amber): UCAP, CADBURY; take profit: ELLAHLAKES, PZ, OKOMUOIL, JBERGER, NNFM, DANGCEM, UPDCREIT, FIRSTHOLDCO, PRESCO, STANBIC, NGXGROUP.",
+  "note": "No trades. Prices: NGX official (Daily Official List / price list), via ngxprices. Up: DANGSUGAR (+\u20a665.8K), ELLAHLAKES (+\u20a65.5K), FIDELITYBK (+\u20a63.6K), CWG (+\u20a63.0K), FIRSTHOLDCO (+\u20a62.2K). Down: ACCESSCORP (-\u20a63.6K), GTCO (-\u20a62.0K), INTBREW (-\u20a61.3K), STERLINGNG (-\u20a61.2K), CADBURY (-\u20a6800). Rules: past the loss limit: SUNUASSUR (-51% on cost), INTBREW (-44% on cost), LASACO (-37% on cost), TRANSCORP (-33% on cost), AFRIPRUD (-32% on cost); sell-part review: ELLAHLAKES (-56% from peak), PZ (-41% from peak), OKOMUOIL (-41% from peak), UBA (-31% from peak), DANGSUGAR (-29% from peak), CWG (-27% from peak), GTCO (-27% from peak), ACCESSCORP (-24% from peak), JBERGER (-19% from peak), NNFM (-15% from peak), FIDELITYBK (-12% from peak); early warning (amber): UCAP, CADBURY; take profit: ELLAHLAKES, PZ, OKOMUOIL, GTCO, JBERGER, NNFM, DANGCEM, UPDCREIT, FIRSTHOLDCO, PRESCO, STANBIC, NGXGROUP.",
   "auto_note": true
  },
  {
@@ -461,7 +461,31 @@
   "holdings": 39,
   "day_pl": -48865.2,
   "day_pl_pct": -0.004685558414396646,
-  "note": "No trades. Prices: NGX official (Daily Official List / price list), via ngxprices. Up: CWG (+\u20a628.0K), VFDGROUP (+\u20a61.2K), UCAP (+\u20a61.2K), ELLAHLAKES (+\u20a61.0K), ACCESSCORP (+\u20a6660). Down: DANGSUGAR (-\u20a642.3K), OKOMUOIL (-\u20a622.7K), FIDELITYBK (-\u20a63.5K), FCMB (-\u20a63.2K), INTBREW (-\u20a62.6K). Rules: past the loss limit: SUNUASSUR (-51% on cost), INTBREW (-45% on cost), LASACO (-39% on cost), AFRIPRUD (-37% on cost), TRANSCORP (-33% on cost); sell-part review: ELLAHLAKES (-55% from peak), PZ (-41% from peak), OKOMUOIL (-41% from peak), DANGSUGAR (-32% from peak), UBA (-32% from peak), GTCO (-26% from peak), ACCESSCORP (-24% from peak), CWG (-21% from peak), JBERGER (-19% from peak), FIDELITYBK (-17% from peak), NNFM (-15% from peak); early warning (amber): CADBURY; take profit: ELLAHLAKES, PZ, OKOMUOIL, JBERGER, NNFM, STANBIC, DANGCEM, UPDCREIT, NGXGROUP, FIRSTHOLDCO, PRESCO.",
+  "note": "No trades. Prices: NGX official (Daily Official List / price list), via ngxprices. Up: CWG (+\u20a628.0K), VFDGROUP (+\u20a61.2K), UCAP (+\u20a61.2K), ELLAHLAKES (+\u20a61.0K), ACCESSCORP (+\u20a6660). Down: DANGSUGAR (-\u20a642.3K), OKOMUOIL (-\u20a622.7K), FIDELITYBK (-\u20a63.5K), FCMB (-\u20a63.2K), INTBREW (-\u20a62.6K). Rules: past the loss limit: SUNUASSUR (-51% on cost), INTBREW (-45% on cost), LASACO (-39% on cost), AFRIPRUD (-37% on cost), TRANSCORP (-33% on cost); sell-part review: ELLAHLAKES (-55% from peak), PZ (-41% from peak), OKOMUOIL (-41% from peak), DANGSUGAR (-32% from peak), UBA (-32% from peak), GTCO (-26% from peak), ACCESSCORP (-24% from peak), CWG (-21% from peak), JBERGER (-19% from peak), FIDELITYBK (-17% from peak), NNFM (-15% from peak), STERLINGNG (-18% from peak); take profit: ELLAHLAKES, PZ, OKOMUOIL, GTCO, JBERGER, NNFM, STANBIC, DANGCEM, UPDCREIT, NGXGROUP, FIRSTHOLDCO, PRESCO.",
+  "auto_note": true
+ },
+ {
+  "date": "2026-12-07",
+  "value": 10351276.8,
+  "cost": 8520500.19,
+  "gain": 1830776.61,
+  "cash_in": 0.0,
+  "holdings": 39,
+  "day_pl": -28753.7,
+  "day_pl_pct": -0.0027700978335275604,
+  "note": "No trades. Prices: NGX official (Daily Official List / price list), via ngxprices. Up: VFDGROUP (+\u20a618.8K), FIDELITYBK (+\u20a62.6K), FCMB (+\u20a62.3K), CADBURY (+\u20a61.9K), UBA (+\u20a61.3K). Down: MTNN (-\u20a633.8K), ZENITHBANK (-\u20a65.9K), ELLAHLAKES (-\u20a64.5K), OANDO (-\u20a63.3K), UCAP (-\u20a62.6K). Rules: past the loss limit: SUNUASSUR (-51% on cost), INTBREW (-45% on cost), LASACO (-43% on cost), AFRIPRUD (-37% on cost), TRANSCORP (-33% on cost); sell-part review: ELLAHLAKES (-58% from peak), OKOMUOIL (-47% from peak), PZ (-41% from peak), DANGSUGAR (-32% from peak), UBA (-31% from peak), GTCO (-27% from peak), ACCESSCORP (-25% from peak), CWG (-21% from peak), JBERGER (-19% from peak), NNFM (-15% from peak), FIDELITYBK (-13% from peak), STERLINGNG (-18% from peak); early warning (amber): UCAP; take profit: ELLAHLAKES, OKOMUOIL, PZ, GTCO, JBERGER, NNFM, UPDCREIT, STANBIC, DANGCEM, NGXGROUP, FIRSTHOLDCO, PRESCO.",
+  "auto_note": true
+ },
+ {
+  "date": "2026-12-08",
+  "value": 10353645.5,
+  "cost": 8520500.19,
+  "gain": 1833145.31,
+  "cash_in": 0.0,
+  "holdings": 39,
+  "day_pl": 2368.7,
+  "day_pl_pct": 0.000228831674175692,
+  "note": "No trades. Prices: NGX official (Daily Official List / price list), via ngxprices. Up: MTNN (+\u20a630.7K), ZENITHBANK (+\u20a611.8K), AFRIPRUD (+\u20a62.9K), WEMABANK (+\u20a62.0K), SUNUASSUR (+\u20a62.0K). Down: CWG (-\u20a617.0K), INTBREW (-\u20a610.4K), DANGSUGAR (-\u20a67.8K), VFDGROUP (-\u20a67.5K), ELLAHLAKES (-\u20a62.0K). Rules: past the loss limit: SUNUASSUR (-50% on cost), INTBREW (-47% on cost), LASACO (-38% on cost), TRANSCORP (-33% on cost), AFRIPRUD (-31% on cost), OANDO (-16% on cost); sell-part review: ELLAHLAKES (-59% from peak), OKOMUOIL (-47% from peak), PZ (-41% from peak), DANGSUGAR (-33% from peak), UBA (-31% from peak), GTCO (-27% from peak), CWG (-25% from peak), ACCESSCORP (-24% from peak), JBERGER (-19% from peak), NNFM (-15% from peak), STERLINGNG (-18% from peak), FIDELITYBK (-12% from peak); early warning (amber): UCAP; take profit: ELLAHLAKES, OKOMUOIL, PZ, GTCO, JBERGER, NNFM, STANBIC, DANGCEM, UPDCREIT, NGXGROUP, FIRSTHOLDCO, PRESCO.",
   "auto_note": true
  }
 ]

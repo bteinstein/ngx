@@ -223,9 +223,16 @@ def upsert_day(day: dict, data_dir="data") -> dict:
                    up=[(t, round(m)) for m, t in moves[::-1][:5] if m > 0],
                    down=[(t, round(m)) for m, t in moves[:5] if m < 0],
                    watchlist=_watchlist_and_write(data_dir, date, px), volume=volume_highlights(data_dir, date),
+                   buy_alerts=buy_alerts(data_dir, date, px),
                    prices_file=str(prices_path), missing_unheld=missing)
     from .trades import trade_status
+    from . import dividends
     summary["trades"] = trade_status(data_dir, date, px)
+    dividends.save_meta(data_dir, rows, date, tickers)
+    from . import checks
+    checks.save_tape(data_dir, date, rows)
+    summary["dividends"] = dividends.status(data_dir, date, summary["watchlist"]) if load_rules(data_dir) else None
+    summary["checks"] = checks.report(data_dir, date, summary["watchlist"], px) if load_rules(data_dir) else None
     if existing is None or existing.get("auto_note"):
         entry["note"] = _auto_note(summary, cash_in)
         entry["auto_note"] = True
@@ -242,8 +249,10 @@ def upsert_day(day: dict, data_dir="data") -> dict:
 
 
 def _watchlist_and_write(data_dir, date, px):
-    rows = watchlist_status(data_dir, date, px)
     rules = load_rules(data_dir)
+    if rules:
+        update_horizon_log(data_dir, date, rules_status(data_dir, date, px, rules))
+    rows = watchlist_status(data_dir, date, px)
     if rules:
         write_rules_watchlist(data_dir, rows, rules)
     return rows
@@ -355,7 +364,7 @@ def rules_status(data_dir, date: str | None = None, prices: dict | None = None, 
     rules = rules or load_rules(data_dir)
     prices = _prices_for(data_dir, date, prices)
     date = date or next(iter(prices.values()))["as_of"]
-    loss, warn, trail = rules["loss_limit_pct"] / 100, rules["warn_pct"] / 100, rules["trail_pct"] / 100
+    trail = rules["trail_pct"] / 100
     min_peak = rules["trail_min_peak_gain_pct"] / 100
     units, _ = units_and_cost(data_dir, date)
     cost = collections.Counter()
@@ -364,12 +373,22 @@ def rules_status(data_dir, date: str | None = None, prices: dict | None = None, 
     for t in _load(data_dir, "transactions.json"):
         if t["date"] > date:
             cost[t["ticker"]] -= (1 if str(t["side"]).lower() == "buy" else -1) * t["total"]
+    # Short-term trade lots (``trade`` in holdings.json) have their own rules (trades.py): keep them out of
+    # these rules so they don't move the older lots' average cost. Their value still counts in the total.
+    trade_units = collections.Counter()
+    for h in _load(data_dir, "holdings.json"):
+        if h.get("trade") and (h.get("bought_from") or "") <= date:
+            units[h["ticker"]] -= h["units"]
+            cost[h["ticker"]] -= h["units"] * h["unit_cost"]
+            trade_units[h["ticker"]] += h["units"]
     lots, short = collections.defaultdict(list), {}
     if _p(data_dir, "accounts.json").exists():
         short = {a["account"]: a.get("short") or a["account"] for a in _load(data_dir, "accounts.json")}
     default_from = rules.get("peak_from_default", "0000-00-00")
     peak_from = {}
     for h in _load(data_dir, "holdings.json"):
+        if h.get("trade"):
+            continue
         lots[h["ticker"]].append(h)
         f = h.get("bought_from") or default_from
         peak_from[h["ticker"]] = min(peak_from.get(h["ticker"], f), f)
@@ -402,7 +421,8 @@ def rules_status(data_dir, date: str | None = None, prices: dict | None = None, 
         pk, pk_date = peak.get(t, (px, date))
         if px is not None and px > (pk or 0):
             pk, pk_date = px, date
-        loss_lvl, warn_lvl = round(avg * (1 - loss), 2), round(avg * (1 - warn), 2)
+        lim = loss_limit_for(horizon, eps, rules)
+        loss_lvl, warn_lvl = round(avg * (1 - lim["loss_limit_pct"] / 100), 2), round(avg * (1 - lim["warn_pct"] / 100), 2)
         trail_on = pk is not None and pk >= avg * (1 + min_peak)
         tr = hz_rules["short"]["trail_pct"] / 100 if horizon == "short" else trail
         if horizon == "long":
@@ -420,11 +440,17 @@ def rules_status(data_dir, date: str | None = None, prices: dict | None = None, 
             else:
                 status = "ok"
         exits = horizon_signals(horizon, eps, pk_date, date, hz_rules)
+        # webinar lesson (item 8): a long-term holding on warning while earnings still rise is a place to add
+        add_on = horizon == "long" and status == "warn" and bool(eps["pairs"]) and not eps["latest_fell"]
         out.append(dict(ticker=t, rule=rule, trigger=trig, close=close, breach=status in ("loser", "trail") or bool(exits),
                         status=status, gap_pct=round((px / trig - 1) * 100, 2) if px is not None else None,
                         avg_cost=round(avg, 2), gain_pct=round((px / avg - 1) * 100, 2) if px is not None else None,
+                        breakeven_gain_pct=breakeven_gain(px, avg), loss_limit_pct=lim["loss_limit_pct"],
+                        warn_pct=lim["warn_pct"], loss_limit_note=lim["note"],
                         real_price=px, price_note=liq.get("price_note"), max_units_day=liq.get("max_units_day"),
-                        horizon=horizon, exit_signals=exits, ttm_eps=eps["ttm_eps"],
+                        horizon=horizon, exit_signals=exits, ttm_eps=eps["ttm_eps"], add_on_zone=add_on,
+                        eps_trend=eps["trend"], eps_growth=[(d["period"], d["growth_pct"]) for d in eps["pairs"][:4]],
+                        eps_slowing_note=_slowing_note(horizon, eps, rules),
                         pe=round(px / eps["ttm_eps"], 1) if px and eps["ttm_eps"] and eps["ttm_eps"] > 0 else None,
                         loss_level=loss_lvl, warn_level=warn_lvl, trail_level=trail_lvl, peak=pk, peak_date=pk_date,
                         peak_gain_pct=round((pk / avg - 1) * 100, 2) if pk else None,
@@ -435,12 +461,24 @@ def rules_status(data_dir, date: str | None = None, prices: dict | None = None, 
                                        gain_pct=round((close / h["unit_cost"] - 1) * 100, 2) if close is not None else None)
                                   for h in lots[t]] if len(lots[t]) > 1 else []))
     total = sum(units[r["ticker"]] * r["real_price"] for r in out if r["real_price"] is not None)
+    for t, n in trade_units.items():
+        p = prices.get(t)
+        if p and p.get("price") is not None:
+            total += n * p["price"]
     since = rules.get("set", "0000-00-00")
     sells = collections.defaultdict(list)
     for t in _load(data_dir, "transactions.json"):
         if str(t["side"]).lower() == "sell" and since <= t["date"] <= date:
             sells[t["ticker"]].append(t)
+    from .checks import vs_market
+    index = (_load(data_dir, "market_tape.json") if _p(data_dir, "market_tape.json").exists() else {}).get("index", {})
+    vm_days = (rules.get("vs_market") or {}).get("days", 20)
+    switches = horizon_switches(_load(data_dir, "horizon_log.json") if _p(data_dir, "horizon_log.json").exists() else [], date)
     for r in out:
+        r["horizon_switch"] = switches.get(r["ticker"])
+        vm = vs_market(sorted(hist[r["ticker"]], key=lambda x: x["date"]), index, date, vm_days)
+        r["vs_market_pct"] = vm
+        r["vs_market"] = (vm or {}).get("sign")
         r.update(early_warning(r, sorted(hist[r["ticker"]], key=lambda x: x["date"]), rules, date))
         r.update(take_profit(r, units[r["ticker"]], cost[r["ticker"]], total, sells[r["ticker"]], rules))
         if r["exit_signals"]:
@@ -449,6 +487,76 @@ def rules_status(data_dir, date: str | None = None, prices: dict | None = None, 
     lights = {"red": 0, "amber": 1, "watch": 2, "note": 3, "green": 4}
     return sorted(out, key=lambda r: (lights[r["light"]], order[r["status"]],
                                       r["gap_pct"] if r["gap_pct"] is not None else 1e9))
+
+
+def breakeven_gain(px, avg):
+    """The rise needed from ``px`` to get back to ``avg`` (cost), in %, when in loss; else None.
+    A 10% loss needs +11.1%, 20% needs +25%, 30% needs +42.9%, 50% needs +100%."""
+    if not px or not avg or px >= avg:
+        return None
+    return round((avg / px - 1) * 100, 1)
+
+
+def loss_limit_for(horizon, eps: dict, rules: dict) -> dict:
+    """Loss limit and warning (in %) for one holding.
+
+    Short term uses ``horizons.short.loss_limit_pct`` / ``warn_pct`` (webinar, 25 Nov: cut trades at 10-15%).
+    Long term uses ``horizons.long.loss_limit_pct`` while EPS is not falling; once the EPS thesis check
+    fails it falls back to the short-term limit. Untagged holdings use the top-level limits."""
+    base = dict(loss_limit_pct=rules["loss_limit_pct"], warn_pct=rules["warn_pct"], note=None)
+    hz = rules.get("horizons", {})
+    short = hz.get("short", {})
+    if horizon == "short" and "loss_limit_pct" in short:
+        return dict(loss_limit_pct=short["loss_limit_pct"], warn_pct=short.get("warn_pct", base["warn_pct"]),
+                    note=None)
+    if horizon == "long":
+        lng = hz.get("long", {})
+        if eps.get("thesis_broken") and "loss_limit_pct" in short:
+            return dict(loss_limit_pct=short["loss_limit_pct"], warn_pct=short.get("warn_pct", base["warn_pct"]),
+                        note="EPS falling: short-term limit applies")
+        return dict(loss_limit_pct=lng.get("loss_limit_pct", base["loss_limit_pct"]),
+                    warn_pct=lng.get("warn_pct", base["warn_pct"]), note=None)
+    return base
+
+
+def horizon_switches(log: list[dict], date: str) -> dict:
+    """The latest horizon change per ticker from ``horizon_log.json`` (entries with a ``from``), up to ``date``,
+    with a ``warning`` when a losing trade became an investment, or an investment up 50%+ became a trade
+    (webinar, 25 Nov: decide trade or invest before buying and don't switch sides)."""
+    out = {}
+    for e in sorted(log, key=lambda e: e["date"]):
+        if e["date"] > date or not e.get("from") or e["from"] == e.get("to"):
+            continue
+        g = e.get("gain_pct")
+        warn = None
+        if e["from"] == "short" and e["to"] == "long" and g is not None and g < 0:
+            warn = f"switched from short to long term while {g:+.0f}% on cost (a losing trade turned into an investment)"
+        elif e["from"] == "long" and e["to"] == "short" and g is not None and g >= 50:
+            warn = f"switched from long to short term while {g:+.0f}% on cost (an investment turned into a trade after a rise)"
+        out[e["ticker"]] = dict(e, warning=warn)
+    return out
+
+
+def update_horizon_log(data_dir, date: str, rows: list[dict]) -> list[dict]:
+    """Append to ``horizon_log.json`` every ticker whose horizon in ``holdings.json`` differs from its last
+    logged one (date, from, to, gain on cost at the change, and the lot's ``horizon_note`` as the reason).
+    Returns the new entries."""
+    f = _p(data_dir, "horizon_log.json")
+    log = json.loads(f.read_text()) if f.exists() else []
+    last = {}
+    for e in sorted(log, key=lambda e: e["date"]):
+        last[e["ticker"]] = e.get("to")
+    gain = {r["ticker"]: r.get("gain_pct") for r in rows}
+    now, reason = {}, {}
+    for h in _load(data_dir, "holdings.json"):
+        if h.get("horizon"):
+            now.setdefault(h["ticker"], h["horizon"])
+            reason.setdefault(h["ticker"], h.get("horizon_note"))
+    new = [dict(date=date, ticker=t, **{"from": last.get(t)}, to=hz, gain_pct=gain.get(t), reason=reason[t])
+           for t, hz in sorted(now.items()) if last.get(t) != hz]
+    if new:
+        f.write_text("[\n" + ",\n".join(" " + json.dumps(e, ensure_ascii=False) for e in log + new) + "\n]\n")
+    return new
 
 
 TP_DEFAULTS = dict(targets=[dict(gain_pct=50, sell_pct=25), dict(gain_pct=100, sell_pct=25)],
@@ -599,6 +707,17 @@ def eps_view(results: list[dict], ticker: str) -> dict:
             pairs.append(dict(period=x["period"], eps=x["eps"], prior=prior, fell=x["eps"] < prior,
                               key=(y, _PERIOD_ORDER[p])))
     pairs.sort(key=lambda d: d["key"], reverse=True)
+    # webinar item 9: growth speeding up or slowing down (each report's year-on-year growth vs the report before)
+    for d in pairs:
+        d["growth_pct"] = round((d["eps"] / d["prior"] - 1) * 100, 1) if d["prior"] and d["prior"] > 0 else None
+    for a, b in zip(pairs, pairs[1:]):
+        if a["growth_pct"] is not None and b["growth_pct"] is not None:
+            a["trend"] = "speeding up" if a["growth_pct"] > b["growth_pct"] else "slowing" if a["growth_pct"] < b["growth_pct"] else "steady"
+    slowing = 0
+    for d in pairs:
+        if d.get("trend") != "slowing":
+            break
+        slowing += 1
     ttm = None
     if rows:
         (lp, ly) = max(rows, key=lambda k: (k[1], _PERIOD_ORDER[k[0]]))
@@ -607,8 +726,18 @@ def eps_view(results: list[dict], ticker: str) -> dict:
         elif ("FY", ly - 1) in rows and (lp, ly - 1) in rows:
             ttm = round(rows[("FY", ly - 1)]["eps"] + rows[(lp, ly)]["eps"] - rows[(lp, ly - 1)]["eps"], 2)
     k = HZ_DEFAULTS["long"]["thesis_falls"]
-    return dict(pairs=pairs, ttm_eps=ttm, latest_fell=bool(pairs) and pairs[0]["fell"],
+    return dict(pairs=pairs, ttm_eps=ttm, latest_fell=bool(pairs) and pairs[0]["fell"], slowing_reports=slowing,
+                trend=pairs[0].get("trend") if pairs else None,
                 thesis_broken=len(pairs) >= k and all(d["fell"] for d in pairs[:k]))
+
+
+def _slowing_note(horizon, eps, rules) -> str | None:
+    """Webinar item 9: a note on a long-term holding whose EPS growth slowed ``slowing_reports`` reports in a row."""
+    k = (rules.get("eps_trend") or {}).get("slowing_reports", 3)
+    if horizon != "long" or eps["slowing_reports"] < k:
+        return None
+    g = " → ".join(f"{d['growth_pct']:+.0f}%" for d in reversed(eps["pairs"][:k + 1]) if d["growth_pct"] is not None)
+    return f"EPS growth slowing {eps['slowing_reports']} reports in a row ({g})"
 
 
 def horizon_signals(horizon, eps: dict, peak_date: str, date: str, hz_rules: dict) -> list[str]:
@@ -646,8 +775,10 @@ def early_warning(r: dict, hist: list[dict], rules: dict, date: str) -> dict:
     """
     ew = {**EW_DEFAULTS, **rules.get("early_warning", {})}
     tol, gen = [], []
-    if r["status"] == "warn":
-        tol.append(f"{r['gain_pct']:+.0f}% on cost (warning at -{rules['warn_pct']}%)")
+    if r.get("add_on_zone"):
+        gen.append(f"add-on zone: {r['gain_pct']:+.0f}% on cost with earnings rising (a place to reinvest dividends)")
+    elif r["status"] == "warn":
+        tol.append(f"{r['gain_pct']:+.0f}% on cost (warning at -{r.get('warn_pct', rules['warn_pct'])}%)")
     if r["trail_level"] and r["off_peak_pct"] is not None and r["off_peak_pct"] <= -ew["watch_off_peak_pct"]:
         tol.append(f"{r['off_peak_pct']:.0f}% from peak")
     if r["gap_pct"] is not None and 0 < r["gap_pct"] <= ew["near_trigger_pct"]:
@@ -681,6 +812,13 @@ def early_warning(r: dict, hist: list[dict], rules: dict, date: str) -> dict:
                 break
         if streak >= ew["falls_in_a_row"]:
             gen.append(f"{streak} falls in a row")
+    if r.get("eps_slowing_note"):
+        gen.append(r["eps_slowing_note"])
+    if r.get("vs_market"):
+        gen.append(r["vs_market"])
+    sw = r.get("horizon_switch") or {}
+    if sw.get("warning"):
+        gen.append(sw["warning"])
     if r["status"] in ("loser", "trail"):
         light = "red"
     elif tol and gen:
@@ -707,9 +845,10 @@ def accounts_text(accounts: list[dict]) -> str:
 
 def write_rules_watchlist(data_dir, rows: list[dict], rules: dict) -> None:
     """Regenerate ``watchlist.json`` (the dashboard's watchlist) from ``rules_status`` rows."""
-    fmt = dict(loss=rules["loss_limit_pct"], warn=rules["warn_pct"], trail=rules["trail_pct"])
     wl = []
     for r in rows:
+        fmt = dict(loss=r.get("loss_limit_pct", rules["loss_limit_pct"]), warn=r.get("warn_pct", rules["warn_pct"]),
+                   trail=rules["trail_pct"])
         note = (f"{_STATUS_TEXT[r['status']].format(**fmt)}. Avg cost {r['avg_cost']:,.2f}; "
                 f"loss limit {r['loss_level']:,.2f}; warning {r['warn_level']:,.2f}; peak {r['peak']:,.2f} "
                 f"({r['peak_date']}, {r['peak_gain_pct']:+.1f}% on cost)")
@@ -719,6 +858,10 @@ def write_rules_watchlist(data_dir, rows: list[dict], rules: dict) -> None:
             note += "; trailing not active (long term: no trail until the EPS thesis check fails)."
         else:
             note += f"; trailing not active (peak gain under {rules['trail_min_peak_gain_pct']}%)."
+        if r.get("breakeven_gain_pct"):
+            note += f" Needs +{r['breakeven_gain_pct']:.1f}% to get back to cost."
+        if r.get("loss_limit_note"):
+            note += f" Loss limit {r['loss_limit_pct']}% ({r['loss_limit_note']})."
         if r.get("horizon"):
             note = f"{r['horizon'].capitalize()} term. " + note
         if r.get("price_note"):
@@ -763,7 +906,64 @@ def watchlist_status(data_dir, date: str | None = None, prices: dict | None = No
     return out
 
 
+DECISION_GROUPS = [
+    ("failed_trades", "Short-term trades that failed: the rules say exit everything",
+     "Past the short-term loss limit. The webinar's point: don't turn a losing trade into an investment. "
+     "Decide: sell all, or move to long term on purpose (the switch is logged)."),
+    ("winners_earnings_fell", "Short-term winners whose earnings fell: the rules say exit everything",
+     "Earnings stop fired. At the least, take the +30% target (sell half) where it shows."),
+    ("off_peak", "Short-term holdings off their peak or stalled: sell part, or move to long term",
+     "Trailing stop or 8-week time stop fired; earnings still fine."),
+    ("long_in_loss", "Long term (or untagged) in loss: sell, or keep only if you still trust the business",
+     "Past the loss limit or on warning."),
+    ("long_recover_cost", "Long-term winners up 100%+: recover your cost or not",
+     "Your rule: sell enough to get your cost back and keep the rest free. The coach: true investments are "
+     "simply held. Pick one approach for all of them."),
+    ("hold", "Hold", "Within the rules."),
+]
+
+
+def decision_groups(rows: list[dict], data_dir=None) -> list[dict]:
+    """Holdings from ``rules_status`` sorted into the owner's decisions (``DECISION_GROUPS``). Each item keeps
+    the units per account (from ``holdings.json`` when ``data_dir`` is given), gain, break-even rise, weight,
+    exit signals and take-profit lines. Information from the owner's own rules, not advice."""
+    lots = collections.defaultdict(list)
+    if data_dir is not None:
+        short = {}
+        if _p(data_dir, "accounts.json").exists():
+            short = {a["account"]: a.get("short") or a["account"] for a in _load(data_dir, "accounts.json")}
+        for h in _load(data_dir, "holdings.json"):
+            lots[h["ticker"]].append(f"{short.get(h['account'], h['account'])} {h['units']:,}")
+    out = {k: [] for k, _, _ in DECISION_GROUPS}
+    for r in rows:
+        hz, st, ex = r.get("horizon"), r.get("status"), r.get("exit_signals") or []
+        tp = r.get("take_profit") or []
+        if hz == "short" and st == "loser":
+            g = "failed_trades"
+        elif hz == "short" and any(x.startswith("earnings stop") for x in ex):
+            g = "winners_earnings_fell"
+        elif hz == "short" and (st == "trail" or ex):
+            g = "off_peak"
+        elif st == "loser" or (st == "warn" and not r.get("add_on_zone")) or (hz is None and st == "trail"):
+            g = "long_in_loss"
+        elif any(x["kind"] == "recover_cost" for x in tp):
+            g = "long_recover_cost"
+        else:
+            g = "hold"
+        out[g].append(dict(ticker=r["ticker"], horizon=hz, status=st, light=r.get("light"), gain_pct=r.get("gain_pct"),
+                           breakeven_gain_pct=r.get("breakeven_gain_pct"), weight_pct=r.get("weight_pct"),
+                           held_in=lots.get(r["ticker"], []), exit_signals=ex,
+                           take_profit=[x["text"] for x in tp], max_units_day=r.get("max_units_day"),
+                           trail=(f"trailing stop: {r['off_peak_pct']:.0f}% from its peak ₦{r['peak']:,.2f}, below the "
+                                  f"₦{r['trail_level']:,.2f} trail level") if st == "trail" else None,
+                           signals=(r.get("tolerance_signals") or []) + (r.get("general_signs") or [])))
+    return [dict(key=k, title=t, why=w, items=sorted(out[k], key=lambda x: x["gain_pct"] if x["gain_pct"] is not None else 0))
+            for k, t, w in DECISION_GROUPS]
+
+
 VOL_DEFAULTS = dict(days=20, ratio=2.0, move_pct=1.0, avg_gap_pct=3.0, follow_days=5)
+# Webinar lesson (25 Nov): a heavy-volume day counts only with at least rules.json -> unusual_volume.min_value_ngn
+# traded (₦10M), so a few trades in a thin stock don't show; webinar-level stocks are watched too.
 
 
 def _plan_tickers(data_dir) -> set[str]:
@@ -776,6 +976,10 @@ def _plan_tickers(data_dir) -> set[str]:
     try:
         out |= {x["ticker"] for x in _load(data_dir, "trades.json").get("plans", [])}
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    try:
+        out |= {x["ticker"] for x in _load(data_dir, "webinar_levels.json")}
+    except (OSError, ValueError, KeyError, TypeError):
         pass
     return out
 
@@ -805,6 +1009,7 @@ def volume_highlights(data_dir, date: str, days: int = 20, ratio: float = 2.0, f
     holding, and ``recent``: heavy days in the previous ``follow_days`` trading days with the move since."""
     cfg = dict(VOL_DEFAULTS, days=days, ratio=ratio, follow_days=follow_days)
     held, _ = units_and_cost(data_dir, date)
+    floor = ((load_rules(data_dir) or {}).get("unusual_volume") or {}).get("min_value_ngn", 0)
     by = collections.defaultdict(list)
     for r in _load(data_dir, "price_history.json"):
         by[r["ticker"]].append(r)
@@ -820,6 +1025,9 @@ def volume_highlights(data_dir, date: str, days: int = 20, ratio: float = 2.0, f
             return None
         avg = sum(float(x["volume"]) for x in prev) / len(prev)
         if not avg or float(r["volume"]) / avg < cfg["ratio"]:
+            return None
+        val = float(r["value_ngn"]) if r.get("value_ngn") else float(r["volume"]) * float(r["close"] or 0)
+        if val < floor:
             return None
         pc = float(rows[i - 1]["close"]) if i > 0 and rows[i - 1].get("close") else None
         c = float(r["close"]) if r.get("close") is not None else None
@@ -882,6 +1090,67 @@ def volume_line(v: dict) -> str:
     if v.get("recent"):
         s += " · earlier: " + since(v["recent"][-1])
     return s
+
+
+BA_DEFAULTS = dict(near_pct=3)
+
+
+def buy_alerts(data_dir, date: str | None = None, prices: dict | None = None) -> list[dict]:
+    """The webinar's buy levels (``webinar_levels.json``) against the latest closes. Closes only, never intraday
+    (the coach wants a close comfortably above a buy-stop). Alerts, not orders.
+
+    * ``above`` / ``buy_stop``: ``triggered`` when the close is above ``level`` (for a range, above
+      ``level_high``; between the two is ``in range``); ``near`` within ``near_pct`` below it.
+    * ``buy_below``: ``triggered`` at or below ``level``; ``near`` within ``near_pct`` above it.
+    * ``target``: ``triggered`` at or above ``target``.
+    ``since`` is the first close of the current run past the level."""
+    ba = {**BA_DEFAULTS, **((load_rules(data_dir) or {}).get("buy_alerts") or {})}
+    near = ba["near_pct"] / 100
+    prices = _prices_for(data_dir, date, prices)
+    date = date or next(iter(prices.values()))["as_of"]
+    held, _ = units_and_cost(data_dir, date)
+    hist = collections.defaultdict(list)
+    for r in _load(data_dir, "price_history.json"):
+        if r["date"] <= date and r.get("close") not in (None, ""):
+            hist[r["ticker"]].append(r)
+    out = []
+    for w in (_load(data_dir, "webinar_levels.json") if _p(data_dir, "webinar_levels.json").exists() else []):
+        rule, t = w.get("rule"), w["ticker"]
+        if rule in ("above", "buy_stop") and w.get("level"):
+            lvl, up = w.get("level_high") or w["level"], True
+        elif rule == "buy_below" and w.get("level"):
+            lvl, up = w["level"], False
+        elif rule == "target" and w.get("target"):
+            lvl, up = w["target"], True
+        else:
+            continue
+        p = prices.get(t)
+        close = p["price"] if p else None
+        if close is None:
+            continue
+        past = (lambda c: c > lvl) if up and rule != "target" else (lambda c: c >= lvl) if up else (lambda c: c <= lvl)
+        if past(close):
+            status = "triggered"
+        elif rule in ("above", "buy_stop") and w.get("level_high") and close > w["level"]:
+            status = "in range"
+        elif (up and close >= lvl * (1 - near)) or (not up and close <= lvl * (1 + near)):
+            status = "near"
+        else:
+            status = "waiting"
+        since = None
+        if status == "triggered":
+            for r in sorted(hist[t], key=lambda r: r["date"], reverse=True):
+                if not past(float(r["close"])):
+                    break
+                since = r["date"]
+        word = {"above": "buy-stop", "buy_stop": "buy-stop", "buy_below": "buy below", "target": "target"}[rule]
+        lv = f"₦{w['level']:,.2f}–₦{w['level_high']:,.2f}" if rule in ("above", "buy_stop") and w.get("level_high") else f"₦{lvl:,.2f}"
+        out.append(dict(ticker=t, name=w.get("name"), rule=rule, level=lvl, close=close, status=status, since=since,
+                        gap_pct=round((close / lvl - 1) * 100, 2), held=bool(held.get(t)),
+                        text=f"{t} {word} {lv}: close ₦{close:,.2f} ({(close / lvl - 1) * 100:+.1f}%), {status}"
+                             + (f" since {since}" if since and since != date else "")))
+    order = {"triggered": 0, "in range": 1, "near": 2, "waiting": 3}
+    return sorted(out, key=lambda x: (order[x["status"]], abs(x["gap_pct"])))
 
 
 # ---------------------------------------------------------------- refresh

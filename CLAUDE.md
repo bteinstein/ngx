@@ -97,6 +97,12 @@ Value ₦10,159,793 · cost ₦8,023,767 · gain ₦2,136,026 · day +₦67,569 
   exit the rest); time stop (no new high in 8 weeks → review). Long term: no trail while EPS rises; thesis check
   after 2 falling EPS reports (then the 15% trail applies); trim 25% above 25× trailing earnings; size cap 15%;
   recover cost at +100%. Untagged holdings keep the 18 Nov rules. An exit signal turns the light red.
+- **Webinar lessons (25 Nov, owner chose items 1, 2, 4, 6, 7 of the Globfolio Sep–Nov review; Claude Doc
+  https://claude.ai/artifact/DYVUkfwEmU7gPZ8SE88pAR):** short-term loss limit 15% (long 20% while EPS is not falling,
+  15% once the thesis check fails); every loss shows the gain needed to break even; horizon changes are logged in
+  `data/horizon_log.json` on each refresh (flag: losing trade switched to long, or an investment up 50%+ switched to
+  short); buy-stop alerts from `webinar_levels.json` on closes only (`buy_alerts`); unusual volume = 2× 20-day average
+  with ₦10M+ traded, held and watched stocks, side up = buyers / down = sellers. Items 3, 5, 8–12 chosen 7 Dec (below).
 - **Short-term trades (27 Nov; `data/trades.json`, code `trades.py`, `ngxprices portfolio trades`):** owner plans
   ₦200K Zenith + ₦200K GTCO, ₦100K reserve (use only on a 5%+ dip below entry). Profit is net of ~2% fees each way and
   includes dividends received (after 10% tax). Take profit 1 at +10% net: sell half; take profit 2 at +20% net: sell
@@ -104,6 +110,33 @@ Value ₦10,159,793 · cost ₦8,023,767 · gain ₦2,136,026 · day +₦67,569 
   received); review at 6 months; dividend notice 45 days before the expected ex-date (Zenith ~27 Apr, GTCO ~14 Apr).
   Buy limit ≤1% above the planned price; wait if 5%+ above. Every refresh reports trade alerts FIRST. Trade lots are
   separate from the older lots (their own rules); record buys/sells in both `trades.json` and `transactions.json`.
+- **Buy and sell ideas (2 Dec; `data/buy_list.json`, code `ideas.py`, `ngxprices portfolio ideas`, dashboard Ideas tab):**
+  the open buy list (extra ₦500K items, GTCO trade budget left, Aradel) marked Buy/Near/Wait; sell ideas from the rules
+  and trades. When something on the list is bought, set its item `status` to `done`. The ₦2.2M plan is a sub-page of
+  Ideas; each plan line counts only the transaction ids in its `buys`. Trade lots (`trade` in holdings) are kept out of
+  the sell rules' average cost (they have their own rules).
+- **Dividends reinvested by hand (7 Dec 2026, webinar item 8; `dividends.py`, `ngxprices portfolio dividends`, Ideas tab):**
+  dividends keep going to the bank (registrar e-dividend mandate; NGX brokers don't auto-reinvest). Reinvest by hand once a
+  quarter, or earlier once ₦100K is waiting. Waiting = net dividends (10% tax) with ex-date from 7 Dec 2026, paid, less
+  `data/dividends.json` → `reinvested`; record bank-alert amounts in `confirmed`. Estimates come from `corporate_actions.json`
+  dividends (record every new one) × units held before the ex-date; NGX's last ex-date per stock is kept in
+  `dividend_meta.json`. Shows total return (price + dividends), flags long-term holdings with no dividend in 3 years, and
+  ranks the best long-term adds (earnings rising, dividend in the last year, not red, under the size cap). A long-term
+  holding on warning (−10% to the loss limit) with earnings still rising is an "add-on zone": no warning, kept out of the
+  "long in loss" decision group. Settings: `rules.json` → `dividends`.
+- **Portfolio checks (7 Dec 2026, webinar items 3, 5, 9–12; `checks.py`, `ngxprices portfolio checks`, Sell rules tab):**
+  losers cap: warning when >20% of holdings are 10%+ below cost or losers are >10% of the portfolio, with a hold / sell /
+  your-call card per loser from `company_results.json` (sell = a loss or EPS fell in the last 2 reports). Every lot bought from
+  1 Dec 2026 needs a `plan` in holdings.json (trade: `target_pct`, `stop_pct`; investment: `reason`); until then the refresh
+  shows NO PLAN and the defaults apply (trade +30% sell half, 15% stop, 8-week review; investment 20% limit while EPS rises);
+  ask the owner for a plan with every new contract note. EPS growth is labelled speeding up / slowing (`eps_view`); a long-term
+  holding slowing 3 reports in a row gets an early-warning note. Year-end swap list every Oct–Dec (all NGX stocks down 30%+ since
+  31 Dec, ₦10M+/day, above the 20-day average, higher low; check the latest results by hand for any that pass). Sector view with a
+  warning above 25% in banks (dividend adds into banks that would cross it are marked). A holding down over 20 trading days while
+  the market rose gets a "weak vs the market" sign; the market index is rebuilt from NGX market caps in `data/market_tape.json`
+  (every NGX stock, last 45 days, written each refresh). `year_end_closes.json` holds last year's closes (fetched once a year).
+  7 Dec back-fill: Q1/H1 2025–26 and FY 2024 EPS for most long holdings (from NGX filings; Sterling ×10 for its reconstruction,
+  Wema annualised). SEPLAT (USD), PRESCO (bonus) and UPDCREIT were not back-filled.
 - Every refresh checks all holdings and regenerates `data/watchlist.json` (the dashboard's list).
   The old 2-week-low triggers (to 17 Nov) were replaced the same day; the six old losers are included.
 - Goal: serious capital appreciation; loss tolerance 20%. Check volume, dividend dates and live vs
@@ -134,6 +167,7 @@ Cash ₦200K: keep, or buy Wema above ₦32 or NGX Group. Aradel is NOT held in 
   `ngxprices portfolio refresh` pulls the data on demand and writes `data/`, then the skill updates the
   repo dashboard (https://claude.ai/artifact/9NrKbJXXmo562j7y8Wi9vu), commits and reports value,
   day P/L, movers, heavy volume and watchlist breaches. Never add contract notes twice.
+- "what do my rules say" / "decisions" → use the `decisions` skill: `ngxprices portfolio decisions` groups every holding (exit, sell part, recover cost, hold) with units per account.
 - "update my losers" → use the `losers` skill: refresh, then `ngxprices portfolio losers` (all holdings vs the sell rules).
 - A scheduled task "NGX nightly portfolio update" runs the `refresh` flow every weekday at 22:15 WAT in a
   fresh cloud session (official closes and volumes, dashboard, commit, push notification).
@@ -142,3 +176,6 @@ Cash ₦200K: keep, or buy Wema above ₦32 or NGX Group. Aradel is NOT held in 
 - Heavy volume (1 Dec 2026, owner): always report direction and price impact (`volume_line` in `portfolio.py`: move, avg traded price, label, ₦ on his holding, 5-day follow-through; holdings + plan stocks).
 - Keep answers short; he reads on a phone. Give information, not financial advice; the decision is his.
 - Commit data changes with a clear message (e.g. "Add 16 Nov closes").
+- **Branch names (owner, 4 Dec 2026):** `nightly/YYYY-MM-DD` (nightly data, only if it can't go straight to main),
+  `data/backfill-YYYY-MM-DD` (missed days), `feat/<short-name>`, `fix/<short-name>`, `docs/<short-name>`. Use these for
+  every branch you push, even when the session was given a `claude/<random>` branch. The nightly task commits to main.
