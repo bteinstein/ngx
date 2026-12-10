@@ -497,7 +497,19 @@
   "holdings": 39,
   "day_pl": -20609.5,
   "day_pl_pct": -0.0019905549209696238,
-  "note": "No trades. Prices: NGX live feed, 9 Dec at 22:15 WAT (final prices after the 14:30 close; volume provisional until NGX publishes its official files). Up: CWG (+\u20a617.0K), ZENITHBANK (+\u20a65.9K), OANDO (+\u20a6824), STERLINGNG (+\u20a6125). Down: MTNN (-\u20a611.1K), MANSARD (-\u20a67.1K), UBA (-\u20a62.8K), FIDELITYBK (-\u20a62.5K), TRANSCORP (-\u20a61.7K). Rules: past the loss limit: SUNUASSUR (-50% on cost), INTBREW (-47% on cost), LASACO (-42% on cost), TRANSCORP (-34% on cost), AFRIPRUD (-31% on cost), OANDO (-15% on cost); sell-part review: ELLAHLAKES (-59% from peak), OKOMUOIL (-47% from peak), PZ (-41% from peak), UBA (-33% from peak), DANGSUGAR (-33% from peak), GTCO (-27% from peak), ACCESSCORP (-24% from peak), CWG (-21% from peak), JBERGER (-19% from peak), FIDELITYBK (-16% from peak), NNFM (-15% from peak), STERLINGNG (-18% from peak); early warning (amber): UCAP; take profit: ELLAHLAKES, OKOMUOIL, PZ, GTCO, JBERGER, NNFM, STANBIC, DANGCEM, UPDCREIT, NGXGROUP, FIRSTHOLDCO, PRESCO.",
+  "note": "No trades. Prices: NGX official (Daily Official List / price list), via ngxprices. Up: CWG (+\u20a617.0K), ZENITHBANK (+\u20a65.9K), OANDO (+\u20a6824), STERLINGNG (+\u20a6125). Down: MTNN (-\u20a611.1K), MANSARD (-\u20a67.1K), UBA (-\u20a62.8K), FIDELITYBK (-\u20a62.5K), TRANSCORP (-\u20a61.7K). Rules: past the loss limit: SUNUASSUR (-50% on cost), INTBREW (-47% on cost), LASACO (-42% on cost), TRANSCORP (-34% on cost), AFRIPRUD (-31% on cost), OANDO (-15% on cost); sell-part review: ELLAHLAKES (-59% from peak), OKOMUOIL (-47% from peak), PZ (-41% from peak), UBA (-33% from peak), DANGSUGAR (-33% from peak), GTCO (-27% from peak), ACCESSCORP (-24% from peak), CWG (-21% from peak), JBERGER (-19% from peak), FIDELITYBK (-16% from peak), NNFM (-15% from peak), STERLINGNG (-18% from peak); early warning (amber): UCAP; take profit: ELLAHLAKES, OKOMUOIL, PZ, GTCO, JBERGER, NNFM, STANBIC, DANGCEM, UPDCREIT, NGXGROUP, FIRSTHOLDCO, PRESCO.",
+  "auto_note": true
+ },
+ {
+  "date": "2026-12-10",
+  "value": 10226696.7,
+  "cost": 8520500.19,
+  "gain": 1706196.51,
+  "cash_in": 0.0,
+  "holdings": 39,
+  "day_pl": -106339.3,
+  "day_pl_pct": -0.010291196120869027,
+  "note": "No trades. Prices: NGX live feed, 10 Dec at 19:09 WAT (final prices after the 14:30 close; volume provisional until NGX publishes its official files). Up: ZENITHBANK (+\u20a68.9K), MTNN (+\u20a62.0K), FCMB (+\u20a61.6K), OANDO (+\u20a6824), LASACO (+\u20a6400). Down: BUACEMENT (-\u20a684.0K), DANGCEM (-\u20a626.5K), FIDELITYBK (-\u20a62.6K), AFRIPRUD (-\u20a62.2K), ACCESSCORP (-\u20a61.3K). Rules: past the loss limit: SUNUASSUR (-50% on cost), INTBREW (-47% on cost), LASACO (-39% on cost), TRANSCORP (-34% on cost), AFRIPRUD (-35% on cost); sell-part review: ELLAHLAKES (-59% from peak), OKOMUOIL (-47% from peak), PZ (-41% from peak), UBA (-33% from peak), DANGSUGAR (-33% from peak), GTCO (-28% from peak), ACCESSCORP (-25% from peak), CWG (-21% from peak), FIDELITYBK (-20% from peak), JBERGER (-19% from peak), NNFM (-15% from peak), STERLINGNG (-18% from peak); early warning (amber): UCAP; take profit: ELLAHLAKES, OKOMUOIL, PZ, GTCO, JBERGER, NNFM, STANBIC, DANGCEM, UPDCREIT, NGXGROUP, FIRSTHOLDCO, PRESCO.",
   "auto_note": true
  }
 ]
