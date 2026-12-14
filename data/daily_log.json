@@ -523,5 +523,17 @@
   "day_pl_pct": -0.00489165773343019,
   "note": "No trades. Prices: NGX official (Daily Official List / price list), via ngxprices. Up: INTBREW (+\u20a65.2K), UCAP (+\u20a62.2K), GTCO (+\u20a6500), LASACO (+\u20a6100). Down: VFDGROUP (-\u20a615.0K), NGXGROUP (-\u20a613.9K), MTNN (-\u20a67.3K), PZ (-\u20a65.0K), ACCESSCORP (-\u20a63.6K). Rules: past the loss limit: SUNUASSUR (-50% on cost), INTBREW (-46% on cost), LASACO (-38% on cost), TRANSCORP (-34% on cost), AFRIPRUD (-35% on cost); sell-part review: ELLAHLAKES (-59% from peak), OKOMUOIL (-47% from peak), PZ (-44% from peak), UBA (-34% from peak), DANGSUGAR (-33% from peak), GTCO (-27% from peak), ACCESSCORP (-27% from peak), FIDELITYBK (-22% from peak), CWG (-21% from peak), JBERGER (-19% from peak), NNFM (-15% from peak), STERLINGNG (-18% from peak); early warning (amber): MANSARD; take profit: ELLAHLAKES, OKOMUOIL, PZ, GTCO, JBERGER, NNFM, STANBIC, DANGCEM, UPDCREIT, NGXGROUP, FIRSTHOLDCO, PRESCO.",
   "auto_note": true
+ },
+ {
+  "date": "2026-12-14",
+  "value": 10125871.2,
+  "cost": 8520500.19,
+  "gain": 1605371.01,
+  "cash_in": 0.0,
+  "holdings": 39,
+  "day_pl": -50800.0,
+  "day_pl_pct": -0.004991809109446319,
+  "note": "No trades. Prices: NGX live feed, 14 Dec at 22:03 WAT (final prices after the 14:30 close; volume provisional until NGX publishes its official files). Up: WEMABANK (+\u20a61.0K). Down: ZENITHBANK (-\u20a617.2K), INTBREW (-\u20a610.4K), ELLAHLAKES (-\u20a66.5K), OANDO (-\u20a63.0K), NGXGROUP (-\u20a62.5K). Rules: past the loss limit: SUNUASSUR (-50% on cost), INTBREW (-48% on cost), LASACO (-43% on cost), TRANSCORP (-35% on cost), AFRIPRUD (-35% on cost), OANDO (-18% on cost); sell-part review: ELLAHLAKES (-63% from peak), OKOMUOIL (-47% from peak), PZ (-44% from peak), UBA (-35% from peak), DANGSUGAR (-33% from peak), GTCO (-28% from peak), ACCESSCORP (-27% from peak), FIDELITYBK (-23% from peak), CWG (-21% from peak), JBERGER (-19% from peak), NNFM (-15% from peak), STERLINGNG (-18% from peak); early warning (amber): MANSARD; take profit: ELLAHLAKES, OKOMUOIL, PZ, GTCO, JBERGER, NNFM, STANBIC, DANGCEM, NGXGROUP, UPDCREIT, FIRSTHOLDCO, PRESCO.",
+  "auto_note": true
  }
 ]
