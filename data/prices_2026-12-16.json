@@ -163,9 +163,9 @@
   "chg_7d_pct": 0.1,
   "as_of": "2026-12-16",
   "prev_close": 101.4,
-  "volume": 4378521,
-  "trades": 697,
-  "value_ngn": 443033953.1
+  "volume": 45459885,
+  "trades": 741,
+  "value_ngn": 4181063173.1
  },
  {
   "ticker": "GTCO",
@@ -177,7 +177,7 @@
   "prev_close": 110.0,
   "volume": 48148329,
   "trades": 1926,
-  "value_ngn": 5289057434.89999
+  "value_ngn": 5289057434.9
  },
  {
   "ticker": "GUINNESS",
