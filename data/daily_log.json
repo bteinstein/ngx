@@ -595,5 +595,17 @@
   "day_pl_pct": 0.01513481930938383,
   "note": "No trades. Prices: NGX official (Daily Official List / price list), via ngxprices. Up: PRESCO (+\u20a6148.2K), DANGSUGAR (+\u20a614.9K), NGXGROUP (+\u20a612.6K), INTBREW (+\u20a63.9K), WEMABANK (+\u20a63.5K). Down: VFDGROUP (-\u20a612.5K), MANSARD (-\u20a68.2K), ELLAHLAKES (-\u20a65.5K), SUNUASSUR (-\u20a63.7K), AFRIPRUD (-\u20a63.3K). Rules: past the loss limit: SUNUASSUR (-55% on cost), LASACO (-43% on cost), INTBREW (-43% on cost), TRANSCORP (-34% on cost), AFRIPRUD (-38% on cost), MANSARD (-23% on cost); sell-part review: ELLAHLAKES (-62% from peak), OKOMUOIL (-47% from peak), PZ (-44% from peak), UBA (-33% from peak), ACCESSCORP (-30% from peak), GTCO (-29% from peak), DANGSUGAR (-28% from peak), CWG (-25% from peak), FIDELITYBK (-20% from peak), JBERGER (-19% from peak), STERLINGNG (-22% from peak), NNFM (-15% from peak); early warning (amber): CADBURY, UCAP; take profit: ELLAHLAKES, OKOMUOIL, PZ, GTCO, JBERGER, NNFM, DANGCEM, STANBIC, FIRSTHOLDCO, PRESCO, UPDCREIT, NGXGROUP.",
   "auto_note": true
+ },
+ {
+  "date": "2026-12-22",
+  "value": 10202687.8,
+  "cost": 8520500.19,
+  "gain": 1682187.61,
+  "cash_in": 0.0,
+  "holdings": 39,
+  "day_pl": -156670.4,
+  "day_pl_pct": -0.01512356238439559,
+  "note": "No trades. Prices: NGX official (Daily Official List / price list), via ngxprices. Up: VFDGROUP (+\u20a625.0K), TRANSCOHOT (+\u20a620.3K), WEMABANK (+\u20a66.0K), AFRIPRUD (+\u20a62.7K), ACCESSCORP (+\u20a62.6K). Down: PRESCO (-\u20a6185.4K), INTBREW (-\u20a623.4K), DANGSUGAR (-\u20a63.9K), NB (-\u20a63.8K), GTCO (-\u20a61.4K). Rules: past the loss limit: SUNUASSUR (-55% on cost), INTBREW (-48% on cost), LASACO (-42% on cost), TRANSCORP (-32% on cost), AFRIPRUD (-32% on cost), MANSARD (-23% on cost); sell-part review: ELLAHLAKES (-62% from peak), OKOMUOIL (-47% from peak), PZ (-44% from peak), UBA (-33% from peak), GTCO (-29% from peak), ACCESSCORP (-28% from peak), DANGSUGAR (-28% from peak), CWG (-25% from peak), FIDELITYBK (-20% from peak), JBERGER (-19% from peak), STERLINGNG (-22% from peak), NNFM (-15% from peak); take profit: ELLAHLAKES, OKOMUOIL, PZ, GTCO, JBERGER, NNFM, PRESCO, DANGCEM, STANBIC, UPDCREIT, FIRSTHOLDCO, NGXGROUP.",
+  "auto_note": true
  }
 ]
